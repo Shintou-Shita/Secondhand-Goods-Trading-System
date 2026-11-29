@@ -1,0 +1,60 @@
+@startuml
+' 实验二 二手交易系统 UML 部署图
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam dpi 220
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam nodeFontSize 13
+skinparam nodeFontStyle bold
+skinparam artifactFontSize 12
+skinparam databaseFontSize 12
+skinparam arrowFontSize 10
+skinparam nodesep 28
+skinparam ranksep 45
+
+skinparam node {
+  BackgroundColor #F4F8F6
+  BorderColor #0F766E
+  FontColor #0B3B36
+}
+skinparam database {
+  BackgroundColor #FFF4E5
+  BorderColor #D97706
+  FontColor #7C2D12
+}
+skinparam artifact {
+  BackgroundColor #E8F4F1
+  BorderColor #0F766E
+  FontColor #134E4A
+}
+
+node "用户终端" as Client {
+  artifact "浏览器\n（买家 / 卖家 / 管理员）" as Browser
+}
+
+node "接入层\nNginx 2C2G" as Nginx {
+  artifact "TLS 1.2+\n静态资源 / 反向代理" as NginxArt
+}
+
+node "应用服务器 4C8G\nSpring Boot 3 / JDK 17" as App {
+  artifact "REST API 应用\n（模块化单体）" as AppArt
+  artifact "定时任务\n（预约超时 / 通知重试）" as SchedulerArt
+}
+
+database "MySQL 8\n主库 + 每日全量备份" as MySQL
+database "Redis 7\n会话 / 缓存 / 幂等键" as Redis
+node "对象存储\nMinIO / OSS" as OSS
+node "备份与监控\n对象存储 / 日志归档" as Backup
+
+Browser --> NginxArt : HTTPS
+NginxArt --> AppArt : HTTP / 内网
+AppArt --> MySQL : JDBC / 事务
+AppArt --> Redis : RESP
+AppArt --> OSS : S3 API
+SchedulerArt --> MySQL : 定时扫描
+SchedulerArt ..> AppArt : 触发业务
+MySQL ..> Backup : 每日备份 / binlog
+AppArt ..> Backup : 日志归档
+@enduml
