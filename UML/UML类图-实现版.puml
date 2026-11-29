@@ -1,0 +1,120 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam dpi 220
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classFontSize 13
+skinparam arrowFontSize 10
+skinparam nodesep 22
+skinparam ranksep 34
+hide circle
+hide members
+skinparam class {
+  BackgroundColor #FAFCFB
+  BorderColor #0F766E
+  HeaderBackgroundColor #DDF0EA
+  HeaderFontColor #0B3B36
+  FontColor #1F2937
+  ArrowColor #4B6B64
+}
+skinparam package {
+  BackgroundColor #F7FAF9
+  BorderColor #A7C9C0
+  FontColor #0B3B36
+}
+
+title 实验三实现版类图（领域模型 + 应用服务 + 基础设施）
+
+package "domain 领域模型" {
+  abstract class User
+  class Buyer
+  class Seller
+  class Admin
+  class Category
+  class Product
+  class ProductImage
+  class ProductRevision
+  class ReviewTask
+  class Reservation
+  class Report
+  class Notification
+  class OperationLog
+}
+
+package "service 应用服务" {
+  class Marketplace
+  class AuthService
+  class CatalogService
+  class ReviewService
+  class ReservationService
+  class ReportService
+  class StatisticsService
+  class NotificationService
+  class AuditService
+  class SessionManager
+  class SchedulerService
+  class AccessGuard
+}
+
+package "infrastructure 基础设施" {
+  interface DataStore
+  class JsonDataStore
+  class InMemoryDataStore
+  class MarketData
+  class PasswordHasher
+  class GsonFactory
+  class TimeProvider
+}
+
+User <|-- Buyer
+User <|-- Seller
+User <|-- Admin
+Product "1" *-- "1..9" ProductImage
+Product "1" -- "0..*" ReviewTask
+Product "1" -- "0..*" Reservation
+Product "1" -- "0..*" Report
+Product "1" -- "0..*" ProductRevision
+User "1" -- "0..*" Notification
+User "1" -- "0..*" OperationLog
+
+Marketplace o-- AuthService
+Marketplace o-- CatalogService
+Marketplace o-- ReviewService
+Marketplace o-- ReservationService
+Marketplace o-- ReportService
+Marketplace o-- StatisticsService
+Marketplace o-- NotificationService
+Marketplace o-- AuditService
+Marketplace o-- SchedulerService
+Marketplace o-- MarketData
+
+AuthService ..> PasswordHasher
+AuthService ..> SessionManager
+AuthService ..> AccessGuard
+ReviewService ..> NotificationService
+ReservationService ..> NotificationService
+ReportService ..> NotificationService
+ReportService ..> ReservationService
+CatalogService ..> AuditService
+ReviewService ..> AuditService
+ReservationService ..> AuditService
+ReportService ..> AuditService
+AuthService ..> AuditService
+
+JsonDataStore ..|> DataStore
+InMemoryDataStore ..|> DataStore
+JsonDataStore ..> GsonFactory
+MarketData o-- DataStore
+
+note bottom of Marketplace
+  表现层 MainFrame/AppShell 只通过 Marketplace 调用服务。
+  所有写操作在 synchronized(data) 中完成，并一次性保存 JSON 快照。
+  详细字段与方法见源码与 Javadoc；本图重点展示分层与依赖。
+end note
+
+@enduml
