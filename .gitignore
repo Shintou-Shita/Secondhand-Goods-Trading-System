@@ -1,0 +1,16 @@
+# Build output
+target/
+build/
+out/
+
+# Runtime data
+data/
+
+# Logs and local files
+*.log
+*.class
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
