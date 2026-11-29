@@ -1,0 +1,56 @@
+@startuml
+' 实验二 二手交易系统 UML 状态图：预约状态
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam dpi 240
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam stateFontSize 14
+skinparam stateFontStyle bold
+skinparam arrowFontSize 11
+skinparam nodesep 38
+skinparam ranksep 46
+
+skinparam state {
+  BackgroundColor #E8F4F1
+  BorderColor #0F766E
+  FontColor #134E4A
+  ArrowColor #4B6B64
+}
+skinparam note {
+  BackgroundColor #FFF8E7
+  BorderColor #E9A23B
+}
+
+state "待确认" as Pending
+state "已确认" as Confirmed
+state "已完成" as Completed
+state "已取消" as Cancelled
+state "已失效" as Expired
+
+[*] --> Pending : 买家发起预约
+Pending --> Confirmed : 卖家 24 小时内确认
+Pending --> Cancelled : 买家取消 / 卖家拒绝\n（原因：卖家拒绝）
+Pending --> Expired : 24 小时未处理
+Confirmed --> Completed : 买家确认交易完成
+Confirmed --> Cancelled : 买家取消 / 卖家填理由取消
+Confirmed --> Cancelled : 商品违规下架 / 卖家停用
+Completed --> [*]
+Cancelled --> [*]
+Expired --> [*]
+
+note right of Pending
+  同一商品最多一条有效预约；
+  重复提交返回原预约。
+end note
+note bottom of Cancelled
+  不单独设置“已拒绝”；
+  卖家拒绝、卖家取消均记为“已取消”，
+  通过 cancelReason 区分原因。
+end note
+note right of Completed
+  完成时预约“已完成”与商品“已售出”
+  必须在同一事务中成功。
+end note
+@enduml

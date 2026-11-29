@@ -1,0 +1,91 @@
+@startuml
+' 实验二 二手交易系统 UML 组件图
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam dpi 240
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam componentStyle rectangle
+skinparam componentFontSize 13
+skinparam componentFontStyle bold
+skinparam packageFontSize 15
+skinparam arrowFontSize 11
+skinparam nodesep 26
+skinparam ranksep 44
+
+skinparam component {
+  BackgroundColor #E8F4F1
+  BorderColor #0F766E
+  FontColor #134E4A
+  ArrowColor #4B6B64
+}
+skinparam database {
+  BackgroundColor #FFF4E5
+  BorderColor #D97706
+  FontColor #7C2D12
+}
+skinparam package {
+  BackgroundColor #F7FAF9
+  BorderColor #A7C9C0
+  FontColor #0B3B36
+}
+skinparam note {
+  BackgroundColor #FFF8E7
+  BorderColor #E9A23B
+}
+
+package "表现层" {
+  [买家 / 游客 Web] as WebBuyer
+  [卖家工作台 Web] as WebSeller
+  [管理员后台 Web] as WebAdmin
+}
+package "接入层" {
+  [Nginx\nHTTPS / 静态资源 / 反向代理] as Nginx
+  [REST API\n统一鉴权与参数校验] as API
+}
+package "应用层（模块化单体）" as App {
+  [认证与账号\nAuth] as Auth
+  [商品与查询\nCatalog] as Catalog
+  [审核与治理\nReview] as Review
+  [预约与交易\nReservation] as Reservation
+  [举报\nReport] as Report
+  [通知\nNotification] as Notify
+  [统计\nStatistics] as Stats
+  [日志审计\nAudit] as Audit
+  [文件与图片\nMedia] as Media
+  [定时任务\nScheduler] as Scheduler
+}
+package "基础设施" {
+  database "MySQL 8\n业务主库" as DB
+  database "Redis 7\n会话 / 缓存 / 幂等键" as Redis
+  [对象存储\nMinIO / OSS] as OSS
+}
+
+WebBuyer --> Nginx
+WebSeller --> Nginx
+WebAdmin --> Nginx
+Nginx --> API
+API --> App
+
+Auth --> Redis
+Reservation ..> Catalog : 校验商品状态
+Reservation ..> Notify : 预约事件
+Reservation ..> Audit : 关键日志
+Review ..> Catalog : 状态变更
+Review ..> Notify : 审核/违规事件
+Review ..> Audit : 关键日志
+Report ..> Review : 移交处置
+Scheduler ..> Reservation : 超时扫描
+Scheduler ..> Notify : 失效通知
+
+App --> DB : JDBC / 事务
+App --> Redis : 会话 / 缓存
+App --> OSS : 图片读写
+
+note right of App
+  模块化单体：模块内高内聚，
+  模块间通过领域服务与事件解耦；
+  后续可按模块拆分服务。
+end note
+@enduml

@@ -1,0 +1,84 @@
+@startuml
+' 实验二 二手交易系统 UML 时序图：创建预约与并发控制
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK SC"
+skinparam dpi 220
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam sequenceFontSize 12
+skinparam participantFontSize 12
+skinparam actorFontSize 13
+skinparam arrowFontSize 10
+
+skinparam sequence {
+  ArrowColor #4B6B64
+  LifeLineBorderColor #A7C9C0
+  LifeLineBackgroundColor #F7FAF9
+  ParticipantBorderColor #0F766E
+  ParticipantBackgroundColor #E8F4F1
+  ParticipantFontColor #134E4A
+  ActorBorderColor #0F766E
+  ActorBackgroundColor #DDF0EA
+  ActorFontColor #0B3B36
+  GroupBorderColor #A7C9C0
+  GroupBackgroundColor #F7FAF9
+  GroupFontColor #0B3B36
+  NoteBorderColor #E9A23B
+  NoteBackgroundColor #FFF8E7
+}
+
+actor "买家" as Buyer
+participant "预约接口\nReservationController" as Ctrl
+participant "认证服务\nAuthService" as Auth
+participant "商品仓储\nProductRepository" as ProductRepo
+participant "预约仓储\nReservationRepository" as ReservationRepo
+participant "通知服务\nNotificationService" as Notify
+participant "审计服务\nAuditService" as Audit
+database "MySQL 8" as DB
+
+Buyer -> Ctrl : POST /api/reservations\n{productId, expectedTime, note, idempotencyKey}
+Ctrl -> Auth : 校验登录、角色、账号状态
+Auth --> Ctrl : 通过
+Ctrl -> ReservationRepo : 按买家 + 幂等键查询
+ReservationRepo -> DB : SELECT ...
+DB --> ReservationRepo : 无记录 / 已有预约
+alt 幂等键已存在
+  ReservationRepo --> Ctrl : 原预约
+  Ctrl --> Buyer : 200 返回原预约
+else 首次请求
+  Ctrl -> ProductRepo : 查询商品并校验归属、状态
+  ProductRepo -> DB : SELECT product ...
+  DB --> ProductRepo : product(status=PUBLISHED, version=n)
+  ProductRepo --> Ctrl : 商品可预约
+  Ctrl -> Ctrl : 校验期望时间（未来 30 天内）\n备注不超过 200 字
+  Ctrl -> DB : BEGIN
+  Ctrl -> ProductRepo : UPDATE product\nSET status=RESERVED, version=version+1\nWHERE id=? AND status=PUBLISHED AND version=?
+  ProductRepo -> DB : 条件更新
+  DB --> ProductRepo : 影响行数 = 1 / 0
+  alt 影响行数 = 0
+    Ctrl -> DB : ROLLBACK
+    Ctrl --> Buyer : 409 商品已被预约，请刷新
+  else 影响行数 = 1
+    Ctrl -> ReservationRepo : INSERT reservation\n(status=PENDING, active_product_id=productId)
+    ReservationRepo -> DB : INSERT ...（唯一索引 uk_active_product）
+    alt 唯一约束冲突
+      Ctrl -> DB : ROLLBACK
+      Ctrl --> Buyer : 409 商品已被预约
+    else 插入成功
+      Ctrl -> Audit : 写“预约创建”日志
+      Ctrl -> Notify : 发布“预约创建”事件（outbox）
+      Ctrl -> DB : COMMIT
+      Ctrl --> Buyer : 201 预约成功，等待卖家确认
+    end
+  end
+end
+
+note over Ctrl, DB
+  商品条件更新、预约插入、日志和 outbox
+  在同一数据库事务中完成；
+  任一失败整体回滚，不留下半更新数据。
+end note
+@enduml
