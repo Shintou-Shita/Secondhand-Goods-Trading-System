@@ -1,0 +1,47 @@
+{
+  "1": {
+    "CWE": "CWE-499",
+    "name": "SE_BAD_FIELD",
+    "File": "src/main/java/com/campus/market/ui/AdminLogPanel.java",
+    "Line": "28",
+    "At": "public final class AdminLogPanel extends JPanel implements Refreshable {",
+    "verified": false,
+    "reason": "JPanel 间接实现 Serializable，SpotBugs 因此要求 UI 面板字段也可序列化；但本项目所有 Swing 面板只在内存中创建，从不进行 Java 序列化，不会产生实际缺陷。"
+  },
+  "2": {
+    "CWE": "CWE-374",
+    "name": "EI_EXPOSE_REP2",
+    "File": "src/main/java/com/campus/market/service/AccessGuard.java",
+    "Line": "19",
+    "At": "this.data = data;",
+    "verified": false,
+    "reason": "服务构造函数保存进程内共享的 MarketData 引用属于预期的依赖注入设计，所有写操作均在 synchronized (data) 中完成，并非向不可信外部暴露内部可变状态。"
+  },
+  "3": {
+    "CWE": "CWE-1004",
+    "name": "SIC_INNER_SHOULD_BE_STATIC_ANON",
+    "File": "src/main/java/com/campus/market/ui/AdminLogPanel.java",
+    "Line": "39",
+    "At": "private final DefaultTableModel model =\n      new DefaultTableModel(new Object[] {\"时间\", \"操作人\", \"角色\", \"对象\", \"对象ID\", \"动作\", \"结果\", \"详情\"}, 0) {",
+    "verified": false,
+    "reason": "匿名内部类仅覆写 isCellEditable 禁止编辑表格，未捕获外部实例字段；即使可改为静态匿名类也只是风格/微小性能建议，不构成程序缺陷。"
+  },
+  "4": {
+    "CWE": "CWE-397",
+    "name": "THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION",
+    "File": "src/main/java/com/campus/market/tools/ScreenshotGenerator.java",
+    "Line": "64",
+    "At": "private static void render(Component component, Path file) throws Exception {",
+    "verified": false,
+    "reason": "这是仅用于离线生成截图的工具方法，声明 throws Exception 只是简化 Swing invokeAndWait 的异常传播，不影响主程序运行正确性或安全性。"
+  },
+  "5": {
+    "CWE": "CWE-1077",
+    "name": "MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR",
+    "File": "src/main/java/com/campus/market/ui/GradientPanel.java",
+    "Line": "19",
+    "At": "setOpaque(false);",
+    "verified": false,
+    "reason": "构造函数调用的 setOpaque 是 JComponent 提供的现有方法，项目中 GradientPanel 没有子类覆盖该方法；此调用用于关闭 Swing 默认不透明绘制，属于正常用法。"
+  }
+}

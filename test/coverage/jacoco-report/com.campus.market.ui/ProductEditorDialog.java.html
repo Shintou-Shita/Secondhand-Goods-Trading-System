@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductEditorDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">ProductEditorDialog.java</span></div><h1>ProductEditorDialog.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Category;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductCondition;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.ProductDraft;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+/** 商品新建与编辑对话框。已发布商品只能修改描述和图片。 */
+public final class ProductEditorDialog extends JDialog {
+
+  private final Marketplace market;
+  private final User user;
+  private final Product product;
+  private final Runnable onSaved;
+  private final List&lt;Category&gt; categories;
+<span class="nc" id="L39">  private final JComboBox&lt;String&gt; categoryBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L40">  private final JComboBox&lt;String&gt; conditionBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L41">  private final JComboBox&lt;String&gt; campusBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L42">  private final JTextField titleField = Theme.textField(30);</span>
+<span class="nc" id="L43">  private final JTextField priceField = Theme.textField(12);</span>
+<span class="nc" id="L44">  private final JTextArea descriptionArea = new JTextArea(8, 42);</span>
+<span class="nc" id="L45">  private final JTextArea imagesArea = new JTextArea(5, 42);</span>
+
+  public ProductEditorDialog(
+      Window owner, Marketplace market, User user, Product product, Runnable onSaved) {
+<span class="nc bnc" id="L49" title="All 2 branches missed.">    super(owner, product == null ? &quot;新建商品&quot; : &quot;编辑商品&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="nc" id="L50">    this.market = market;</span>
+<span class="nc" id="L51">    this.user = user;</span>
+<span class="nc" id="L52">    this.product = product;</span>
+<span class="nc" id="L53">    this.onSaved = onSaved;</span>
+<span class="nc" id="L54">    this.categories = market.catalog().categories();</span>
+<span class="nc" id="L55">    setSize(820, 760);</span>
+<span class="nc" id="L56">    setLocationRelativeTo(owner);</span>
+<span class="nc" id="L57">    setLayout(new BorderLayout());</span>
+<span class="nc" id="L58">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L59">    add(form(), BorderLayout.CENTER);</span>
+<span class="nc" id="L60">    add(actions(), BorderLayout.SOUTH);</span>
+<span class="nc" id="L61">    fillFields();</span>
+<span class="nc" id="L62">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L65">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L66">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L67">    JPanel texts = new JPanel();</span>
+<span class="nc" id="L68">    texts.setOpaque(false);</span>
+<span class="nc" id="L69">    texts.setLayout(new javax.swing.BoxLayout(texts, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">    JLabel title = Theme.title(product == null ? &quot;发布新商品&quot; : &quot;编辑商品&quot;, 22);</span>
+<span class="nc" id="L71">    title.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L72">    texts.add(title);</span>
+    JLabel hint =
+<span class="nc" id="L74">        Theme.muted(</span>
+<span class="nc bnc" id="L75" title="All 4 branches missed.">            product != null &amp;&amp; product.getStatus() == ProductStatus.PUBLISHED</span>
+<span class="nc" id="L76">                ? &quot;已发布商品可直接修改描述和图片；标题、价格、分类、成色和校区需先下架后修改。&quot;</span>
+<span class="nc" id="L77">                : &quot;商品提交审核前会校验标题、价格、描述和图片数量。&quot;);</span>
+<span class="nc" id="L78">    hint.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L79">    texts.add(hint);</span>
+<span class="nc" id="L80">    panel.add(texts, BorderLayout.WEST);</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">    if (product != null) {</span>
+<span class="nc" id="L82">      JLabel status = new JLabel(&quot;当前状态：&quot; + product.getStatus().label());</span>
+<span class="nc" id="L83">      status.setFont(Theme.font(Font.BOLD, 13));</span>
+<span class="nc" id="L84">      status.setForeground(UiUtils.productColor(product.getStatus()));</span>
+<span class="nc" id="L85">      panel.add(status, BorderLayout.EAST);</span>
+    }
+<span class="nc" id="L87">    return panel;</span>
+  }
+
+  private JScrollPane form() {
+<span class="nc" id="L91">    JPanel card = Theme.card();</span>
+<span class="nc" id="L92">    card.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L93">    GridBagConstraints constraints = new GridBagConstraints();</span>
+<span class="nc" id="L94">    constraints.gridx = 0;</span>
+<span class="nc" id="L95">    constraints.gridy = 0;</span>
+<span class="nc" id="L96">    constraints.anchor = GridBagConstraints.NORTHWEST;</span>
+<span class="nc" id="L97">    constraints.insets = new Insets(5, 4, 5, 10);</span>
+
+<span class="nc" id="L99">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L100">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L101">    constraints.weightx = 1;</span>
+<span class="nc" id="L102">    card.add(fieldLabel(&quot;商品标题（5-60 字）&quot;), constraints);</span>
+<span class="nc" id="L103">    constraints.gridy++;</span>
+<span class="nc" id="L104">    titleField.setPreferredSize(new Dimension(600, 36));</span>
+<span class="nc" id="L105">    card.add(titleField, constraints);</span>
+
+<span class="nc" id="L107">    constraints.gridy++;</span>
+<span class="nc" id="L108">    constraints.gridwidth = 1;</span>
+<span class="nc" id="L109">    constraints.weightx = 0;</span>
+<span class="nc" id="L110">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L111">    card.add(fieldLabel(&quot;分类&quot;), constraints);</span>
+<span class="nc" id="L112">    constraints.gridx = 1;</span>
+<span class="nc" id="L113">    constraints.weightx = 1;</span>
+<span class="nc" id="L114">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L115">    categoryBox.setPreferredSize(new Dimension(300, 36));</span>
+<span class="nc" id="L116">    card.add(categoryBox, constraints);</span>
+
+<span class="nc" id="L118">    constraints.gridx = 0;</span>
+<span class="nc" id="L119">    constraints.gridy++;</span>
+<span class="nc" id="L120">    constraints.weightx = 0;</span>
+<span class="nc" id="L121">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L122">    card.add(fieldLabel(&quot;价格（元）&quot;), constraints);</span>
+<span class="nc" id="L123">    constraints.gridx = 1;</span>
+<span class="nc" id="L124">    constraints.weightx = 1;</span>
+<span class="nc" id="L125">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L126">    priceField.setPreferredSize(new Dimension(180, 36));</span>
+<span class="nc" id="L127">    card.add(priceField, constraints);</span>
+
+<span class="nc" id="L129">    constraints.gridx = 0;</span>
+<span class="nc" id="L130">    constraints.gridy++;</span>
+<span class="nc" id="L131">    constraints.weightx = 0;</span>
+<span class="nc" id="L132">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L133">    card.add(fieldLabel(&quot;成色&quot;), constraints);</span>
+<span class="nc" id="L134">    constraints.gridx = 1;</span>
+<span class="nc" id="L135">    constraints.weightx = 1;</span>
+<span class="nc" id="L136">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L137">    conditionBox.setPreferredSize(new Dimension(180, 36));</span>
+<span class="nc" id="L138">    card.add(conditionBox, constraints);</span>
+
+<span class="nc" id="L140">    constraints.gridx = 0;</span>
+<span class="nc" id="L141">    constraints.gridy++;</span>
+<span class="nc" id="L142">    constraints.weightx = 0;</span>
+<span class="nc" id="L143">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L144">    card.add(fieldLabel(&quot;校区&quot;), constraints);</span>
+<span class="nc" id="L145">    constraints.gridx = 1;</span>
+<span class="nc" id="L146">    constraints.weightx = 1;</span>
+<span class="nc" id="L147">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L148">    campusBox.setPreferredSize(new Dimension(180, 36));</span>
+<span class="nc" id="L149">    card.add(campusBox, constraints);</span>
+
+<span class="nc" id="L151">    constraints.gridx = 0;</span>
+<span class="nc" id="L152">    constraints.gridy++;</span>
+<span class="nc" id="L153">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L154">    constraints.weightx = 1;</span>
+<span class="nc" id="L155">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L156">    card.add(fieldLabel(&quot;商品描述（10-2000 字）&quot;), constraints);</span>
+<span class="nc" id="L157">    constraints.gridy++;</span>
+<span class="nc" id="L158">    constraints.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L159">    constraints.weighty = 1;</span>
+<span class="nc" id="L160">    descriptionArea.setLineWrap(true);</span>
+<span class="nc" id="L161">    descriptionArea.setWrapStyleWord(true);</span>
+<span class="nc" id="L162">    descriptionArea.setBorder(</span>
+<span class="nc" id="L163">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L164">            BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L165">            BorderFactory.createEmptyBorder(8, 10, 8, 10)));</span>
+<span class="nc" id="L166">    card.add(new JScrollPane(descriptionArea), constraints);</span>
+
+<span class="nc" id="L168">    constraints.gridy++;</span>
+<span class="nc" id="L169">    constraints.weighty = 0;</span>
+<span class="nc" id="L170">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L171">    card.add(fieldLabel(&quot;图片地址（每行一张，1-9 张）&quot;), constraints);</span>
+<span class="nc" id="L172">    constraints.gridy++;</span>
+<span class="nc" id="L173">    constraints.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L174">    constraints.weighty = 0;</span>
+<span class="nc" id="L175">    imagesArea.setLineWrap(true);</span>
+<span class="nc" id="L176">    imagesArea.setBorder(</span>
+<span class="nc" id="L177">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L178">            BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L179">            BorderFactory.createEmptyBorder(8, 10, 8, 10)));</span>
+<span class="nc" id="L180">    card.add(new JScrollPane(imagesArea), constraints);</span>
+
+<span class="nc" id="L182">    JScrollPane scrollPane = new JScrollPane(card);</span>
+<span class="nc" id="L183">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L184">    scrollPane.getVerticalScrollBar().setUnitIncrement(16);</span>
+<span class="nc" id="L185">    return scrollPane;</span>
+  }
+
+  private JPanel actions() {
+<span class="nc" id="L189">    JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));</span>
+<span class="nc" id="L190">    panel.setBackground(Theme.BG);</span>
+<span class="nc" id="L191">    JButton cancel = Theme.secondary(&quot;取消&quot;);</span>
+<span class="nc" id="L192">    cancel.addActionListener(event -&gt; dispose());</span>
+<span class="nc" id="L193">    panel.add(cancel);</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">    JButton save = Theme.primary(product == null ? &quot;保存草稿&quot; : &quot;保存修改&quot;);</span>
+<span class="nc" id="L195">    save.addActionListener(event -&gt; save());</span>
+<span class="nc" id="L196">    panel.add(save);</span>
+<span class="nc" id="L197">    return panel;</span>
+  }
+
+  private void fillFields() {
+<span class="nc" id="L201">    categories.forEach(category -&gt; categoryBox.addItem(category.getName()));</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">    for (ProductCondition condition : ProductCondition.values()) {</span>
+<span class="nc" id="L203">      conditionBox.addItem(condition.label());</span>
+    }
+<span class="nc bnc" id="L205" title="All 2 branches missed.">    for (String campus : com.campus.market.service.CatalogService.CAMPUSES) {</span>
+<span class="nc" id="L206">      campusBox.addItem(campus);</span>
+<span class="nc" id="L207">    }</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">    if (product == null) {</span>
+<span class="nc" id="L209">      conditionBox.setSelectedIndex(1);</span>
+<span class="nc" id="L210">      return;</span>
+    }
+<span class="nc" id="L212">    titleField.setText(product.getTitle());</span>
+<span class="nc" id="L213">    priceField.setText(product.getPrice().toPlainString());</span>
+<span class="nc" id="L214">    descriptionArea.setText(product.getDescription());</span>
+<span class="nc" id="L215">    imagesArea.setText(</span>
+<span class="nc" id="L216">        product.getImages().stream()</span>
+<span class="nc" id="L217">            .map(image -&gt; image.getUrl())</span>
+<span class="nc" id="L218">            .reduce((left, right) -&gt; left + &quot;\n&quot; + right)</span>
+<span class="nc" id="L219">            .orElse(&quot;&quot;));</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">    for (int index = 0; index &lt; categories.size(); index++) {</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">      if (categories.get(index).getCategoryId() == product.getCategoryId()) {</span>
+<span class="nc" id="L222">        categoryBox.setSelectedIndex(index);</span>
+<span class="nc" id="L223">        break;</span>
+      }
+    }
+<span class="nc" id="L226">    conditionBox.setSelectedIndex(</span>
+<span class="nc" id="L227">        Arrays.asList(ProductCondition.values()).indexOf(product.getCondition()));</span>
+<span class="nc" id="L228">    campusBox.setSelectedItem(product.getCampus());</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">    if (product.getStatus() == ProductStatus.PUBLISHED) {</span>
+<span class="nc" id="L230">      titleField.setEnabled(false);</span>
+<span class="nc" id="L231">      priceField.setEnabled(false);</span>
+<span class="nc" id="L232">      categoryBox.setEnabled(false);</span>
+<span class="nc" id="L233">      conditionBox.setEnabled(false);</span>
+<span class="nc" id="L234">      campusBox.setEnabled(false);</span>
+    }
+<span class="nc" id="L236">  }</span>
+
+  private void save() {
+<span class="nc" id="L239">    List&lt;String&gt; images =</span>
+<span class="nc" id="L240">        Arrays.stream(imagesArea.getText().split(&quot;\\R&quot;))</span>
+<span class="nc" id="L241">            .map(String::trim)</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">            .filter(line -&gt; !line.isEmpty())</span>
+<span class="nc" id="L243">            .toList();</span>
+    try {
+<span class="nc bnc" id="L245" title="All 2 branches missed.">      if (product == null) {</span>
+<span class="nc" id="L246">        ProductDraft draft = draft(images);</span>
+<span class="nc" id="L247">        market.catalog().createDraft(user.getUserId(), draft);</span>
+<span class="nc" id="L248">        UiUtils.info(this, &quot;商品草稿已保存，可在列表中提交审核&quot;);</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">      } else if (product.getStatus() == ProductStatus.PUBLISHED) {</span>
+<span class="nc" id="L250">        market</span>
+<span class="nc" id="L251">            .catalog()</span>
+<span class="nc" id="L252">            .updatePublishedContent(</span>
+<span class="nc" id="L253">                user.getUserId(), product.getProductId(), descriptionArea.getText(), images);</span>
+<span class="nc" id="L254">        UiUtils.info(this, &quot;商品描述和图片已更新，修改前版本已保存&quot;);</span>
+      } else {
+<span class="nc" id="L256">        ProductDraft draft = draft(images);</span>
+<span class="nc" id="L257">        market.catalog().updateDraft(user.getUserId(), product.getProductId(), draft);</span>
+<span class="nc" id="L258">        UiUtils.info(this, &quot;商品修改已保存&quot;);</span>
+      }
+<span class="nc bnc" id="L260" title="All 2 branches missed.">      if (onSaved != null) {</span>
+<span class="nc" id="L261">        onSaved.run();</span>
+      }
+<span class="nc" id="L263">      dispose();</span>
+<span class="nc" id="L264">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L265">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L266">    }</span>
+<span class="nc" id="L267">  }</span>
+
+  private ProductDraft draft(List&lt;String&gt; images) {
+    BigDecimal price;
+    try {
+<span class="nc" id="L272">      price = new BigDecimal(priceField.getText().trim());</span>
+<span class="nc" id="L273">    } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L274">      throw new com.campus.market.exception.ValidationException(&quot;价格必须是数字，例如 199.00&quot;);</span>
+<span class="nc" id="L275">    }</span>
+<span class="nc" id="L276">    int categoryIndex = categoryBox.getSelectedIndex();</span>
+<span class="nc bnc" id="L277" title="All 4 branches missed.">    if (categoryIndex &lt; 0 || categoryIndex &gt;= categories.size()) {</span>
+<span class="nc" id="L278">      throw new com.campus.market.exception.ValidationException(&quot;请选择商品分类&quot;);</span>
+    }
+<span class="nc" id="L280">    ProductCondition condition = ProductCondition.values()[conditionBox.getSelectedIndex()];</span>
+<span class="nc" id="L281">    return new ProductDraft(</span>
+<span class="nc" id="L282">        categories.get(categoryIndex).getCategoryId(),</span>
+<span class="nc" id="L283">        titleField.getText(),</span>
+<span class="nc" id="L284">        descriptionArea.getText(),</span>
+        price,
+        condition,
+<span class="nc" id="L287">        (String) campusBox.getSelectedItem(),</span>
+        images);
+  }
+
+  private JLabel fieldLabel(String text) {
+<span class="nc" id="L292">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L293">    label.setFont(Theme.font(Font.BOLD, 13));</span>
+<span class="nc" id="L294">    label.setForeground(Theme.INK);</span>
+<span class="nc" id="L295">    return label;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,47 @@
+{
+  "1": {
+    "CWE": "CWE-772",
+    "name": "FileInputStreamNotClosed",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "35",
+    "At": "FileInputStream input = new FileInputStream(file.toFile());",
+    "verified": true,
+    "reason": "大模型识别出 load() 中 FileInputStream 未在 finally/try-with-resources 中关闭，异常路径也会泄漏文件句柄。"
+  },
+  "2": {
+    "CWE": "CWE-476",
+    "name": "NullPointerDereferenceOnMissingCategory",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "329",
+    "At": "return category.getName();",
+    "verified": true,
+    "reason": "data.findCategory(categoryId).orElse(null) 返回 null 时空 if 分支没有返回兜底值，下一行解引用触发 NullPointerException。"
+  },
+  "3": {
+    "CWE": "CWE-476",
+    "name": "NullPointerDereferenceOnNullableCampus",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "274",
+    "At": "query.campus().isBlank() || product.getCampus().equals(query.campus()))",
+    "verified": true,
+    "reason": "ProductQuery.campus 是可选筛选条件，合法调用会传入 null；这里直接调用 isBlank() 触发 NPE，模糊测试也复现了同一崩溃。"
+  },
+  "4": {
+    "CWE": "CWE-476",
+    "name": "NullPointerDereferenceOnExpectedTime",
+    "File": "src/main/java/com/campus/market/service/ReservationService.java",
+    "Line": "68",
+    "At": "if (!expectedTime.isAfter(now)) {",
+    "verified": true,
+    "reason": "reserve() 未先判断 expectedTime 是否为 null，传入 null 期望交易时间会抛出 NPE 而不是 ValidationException。"
+  },
+  "5": {
+    "CWE": "CWE-20",
+    "name": "PriceScaleBoundaryOffByOne",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "383",
+    "At": "if (draft.price().scale() > 3) {",
+    "verified": true,
+    "reason": "需求规定价格最多两位小数，但判断写成 scale() > 3，会错误接受 10.001 这类三位小数价格；应改回 > 2。"
+  }
+}

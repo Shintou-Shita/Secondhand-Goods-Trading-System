@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccessGuard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">AccessGuard.java</span></div><h1>AccessGuard.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.AccountStatus;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import com.campus.market.exception.AuthException;
+import com.campus.market.exception.NotFoundException;
+import com.campus.market.exception.PermissionException;
+import com.campus.market.infrastructure.MarketData;
+import java.util.Arrays;
+
+/** 统一执行账号状态、角色和数据归属校验。 */
+public final class AccessGuard {
+
+  private final MarketData data;
+
+<span class="fc" id="L18">  public AccessGuard(MarketData data) {</span>
+<span class="fc" id="L19">    this.data = data;</span>
+<span class="fc" id="L20">  }</span>
+
+  User requireActive(long userId) {
+<span class="pc" id="L23">    User user = data.findUser(userId).orElseThrow(() -&gt; new AuthException(&quot;账号不存在或会话已失效，请重新登录&quot;));</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">    if (user.getStatus() != AccountStatus.ACTIVE) {</span>
+<span class="nc" id="L25">      throw new PermissionException(&quot;账号已被停用，不能执行该操作&quot;);</span>
+    }
+<span class="fc" id="L27">    return user;</span>
+  }
+
+  User requireRole(long userId, Role... allowed) {
+<span class="fc" id="L31">    User user = requireActive(userId);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">    boolean matched = Arrays.stream(allowed).anyMatch(role -&gt; role == user.getRole());</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">    if (!matched) {</span>
+<span class="fc" id="L34">      throw new PermissionException(&quot;当前角色无权执行该操作&quot;);</span>
+    }
+<span class="fc" id="L36">    return user;</span>
+  }
+
+  Product requireProduct(long productId) {
+<span class="pc" id="L40">    return data.findProduct(productId).orElseThrow(() -&gt; new NotFoundException(&quot;商品不存在或已被删除&quot;));</span>
+  }
+
+  Product requireOwnedProduct(long sellerId, long productId) {
+<span class="fc" id="L44">    Product product = requireProduct(productId);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">    if (product.getSellerId() != sellerId) {</span>
+<span class="nc" id="L46">      throw new PermissionException(&quot;只能操作本人发布的商品&quot;);</span>
+    }
+<span class="fc" id="L48">    return product;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

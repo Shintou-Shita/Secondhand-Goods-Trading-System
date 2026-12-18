@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">AuditService.java</span></div><h1>AuditService.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.OperationLog;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.value.LogQuery;
+import com.campus.market.domain.value.PageResult;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.TimeProvider;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/** 操作日志服务。日志只追加；本类不提供修改和删除 API，管理员只能按条件查询。 */
+public final class AuditService {
+
+  private final MarketData data;
+  private final TimeProvider time;
+  private final AccessGuard guard;
+
+<span class="fc" id="L21">  public AuditService(MarketData data, TimeProvider time, AccessGuard guard) {</span>
+<span class="fc" id="L22">    this.data = data;</span>
+<span class="fc" id="L23">    this.time = time;</span>
+<span class="fc" id="L24">    this.guard = guard;</span>
+<span class="fc" id="L25">  }</span>
+
+  /** 追加一条操作日志。detail 中不得写入密码等敏感信息。 */
+  public void record(
+      long operatorId,
+      String operatorName,
+      Role role,
+      String objectType,
+      long objectId,
+      String action,
+      String result,
+      String detail) {
+<span class="fc" id="L37">    synchronized (data) {</span>
+<span class="fc" id="L38">      OperationLog log = new OperationLog();</span>
+<span class="fc" id="L39">      log.setLogId(data.nextId(&quot;log&quot;));</span>
+<span class="fc" id="L40">      log.setOperatorId(operatorId);</span>
+<span class="pc bpc" id="L41" title="2 of 4 branches missed.">      log.setOperatorName(operatorName == null || operatorName.isBlank() ? &quot;未知用户&quot; : operatorName);</span>
+<span class="fc" id="L42">      log.setRole(role);</span>
+<span class="fc" id="L43">      log.setObjectType(objectType);</span>
+<span class="fc" id="L44">      log.setObjectId(objectId);</span>
+<span class="fc" id="L45">      log.setAction(action);</span>
+<span class="fc" id="L46">      log.setResult(result);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">      log.setDetail(detail == null ? &quot;&quot; : detail);</span>
+<span class="fc" id="L48">      log.setCreatedAt(time.now());</span>
+<span class="fc" id="L49">      data.getLogs().add(log);</span>
+<span class="fc" id="L50">      data.save();</span>
+<span class="fc" id="L51">    }</span>
+<span class="fc" id="L52">  }</span>
+
+  /** 由系统定时任务写入日志。 */
+  public void recordSystem(String objectType, long objectId, String action, String detail) {
+<span class="fc" id="L56">    record(0L, &quot;系统任务&quot;, null, objectType, objectId, action, &quot;SUCCESS&quot;, detail);</span>
+<span class="fc" id="L57">  }</span>
+
+  /** 管理员按时间、操作人、对象和动作组合查询日志，结果按时间倒序分页。 */
+  public PageResult&lt;OperationLog&gt; query(long adminId, LogQuery query) {
+<span class="fc" id="L61">    synchronized (data) {</span>
+<span class="fc" id="L62">      guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="fc" id="L63">      LocalDateTime from = query.from();</span>
+<span class="fc" id="L64">      LocalDateTime to = query.to();</span>
+<span class="pc bpc" id="L65" title="2 of 6 branches missed.">      if (from != null &amp;&amp; to != null &amp;&amp; from.isAfter(to)) {</span>
+<span class="nc" id="L66">        throw new com.campus.market.exception.ValidationException(&quot;开始时间不能晚于结束时间&quot;);</span>
+      }
+<span class="fc" id="L68">      String operator = normalize(query.operatorKeyword());</span>
+<span class="fc" id="L69">      String objectType = normalize(query.objectType());</span>
+<span class="fc" id="L70">      String action = normalize(query.actionKeyword());</span>
+<span class="fc" id="L71">      List&lt;OperationLog&gt; filtered =</span>
+<span class="fc" id="L72">          data.getLogs().stream()</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">              .filter(log -&gt; from == null || !log.getCreatedAt().isBefore(from))</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">              .filter(log -&gt; to == null || !log.getCreatedAt().isAfter(to))</span>
+<span class="fc" id="L75">              .filter(</span>
+                  log -&gt;
+<span class="fc bfc" id="L77" title="All 2 branches covered.">                      operator.isEmpty()</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">                          || String.valueOf(log.getOperatorId()).contains(operator)</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                          || normalize(log.getOperatorName()).contains(operator))</span>
+<span class="fc" id="L80">              .filter(</span>
+                  log -&gt;
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                      objectType.isEmpty()</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">                          || &quot;all&quot;.equals(objectType)</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                          || normalize(log.getObjectType()).equals(objectType))</span>
+<span class="fc bfc" id="L85" title="All 4 branches covered.">              .filter(log -&gt; action.isEmpty() || normalize(log.getAction()).contains(action))</span>
+<span class="fc" id="L86">              .sorted(</span>
+<span class="fc" id="L87">                  Comparator.comparing(OperationLog::getCreatedAt)</span>
+<span class="fc" id="L88">                      .thenComparingLong(OperationLog::getLogId)</span>
+<span class="fc" id="L89">                      .reversed())</span>
+<span class="fc" id="L90">              .toList();</span>
+<span class="fc" id="L91">      int total = filtered.size();</span>
+<span class="fc" id="L92">      int page = Math.max(1, query.page());</span>
+<span class="fc" id="L93">      int pageSize = query.pageSize();</span>
+<span class="fc" id="L94">      int fromIndex = Math.min((page - 1) * pageSize, total);</span>
+<span class="fc" id="L95">      int toIndex = Math.min(fromIndex + pageSize, total);</span>
+<span class="fc" id="L96">      return new PageResult&lt;&gt;(filtered.subList(fromIndex, toIndex), total, page, pageSize);</span>
+    }
+  }
+
+  private static String normalize(String value) {
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">    return value == null ? &quot;&quot; : value.trim().toLowerCase(Locale.ROOT);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

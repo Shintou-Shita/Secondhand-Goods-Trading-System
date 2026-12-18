@@ -1,0 +1,47 @@
+{
+  "1": {
+    "CWE": "CWE-362",
+    "name": "AvoidSynchronizedStatement",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "53",
+    "At": "synchronized (data) {",
+    "verified": false,
+    "reason": "规则泛化地建议使用 ReentrantLock 替代 synchronized。本项目用 synchronized (data) 保护内存数据事务边界，语义正确且已有 200 并发预约测试验证，不存在缺陷。"
+  },
+  "2": {
+    "CWE": "CWE-1099",
+    "name": "AvoidFieldNameMatchingMethodName",
+    "File": "src/main/java/com/campus/market/Marketplace.java",
+    "Line": "36",
+    "At": "private final SessionManager sessions;",
+    "verified": false,
+    "reason": "字段 sessions 与访问器 sessions() 同名只是命名风格问题，不影响可读性与正确性，不属于代码缺陷。"
+  },
+  "3": {
+    "CWE": "CWE-1164",
+    "name": "DoNotUseThreads",
+    "File": "src/main/java/com/campus/market/App.java",
+    "Line": "28",
+    "At": "Runtime.getRuntime().addShutdownHook(new Thread(market::close));",
+    "verified": false,
+    "reason": "DoNotUseThreads 面向 J2EE 容器环境，本项目是桌面应用，使用 shutdown hook 关闭 Marketplace 定时任务属于合理做法，并非缺陷。"
+  },
+  "4": {
+    "CWE": "CWE-1104",
+    "name": "MissingSerialVersionUID",
+    "File": "src/main/java/com/campus/market/exception/AuthException.java",
+    "Line": "4",
+    "At": "public class AuthException extends MarketException {",
+    "verified": false,
+    "reason": "业务异常类不会跨 JVM 进行 Java 序列化传输，缺少 serialVersionUID 只是形式问题，不会导致本项目运行故障。"
+  },
+  "5": {
+    "CWE": "CWE-1078",
+    "name": "UseCollectionIsEmpty",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "418",
+    "At": "if (clean.size() < 1 || clean.size() > 9) {",
+    "verified": false,
+    "reason": "这里同时判断图片数量下界与上界（1 至 9 张），不能简单替换为 isEmpty()；该规则对复合边界条件产生了误报。"
+  }
+}

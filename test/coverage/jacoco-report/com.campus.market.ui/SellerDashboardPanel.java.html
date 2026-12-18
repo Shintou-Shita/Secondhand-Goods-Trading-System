@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SellerDashboardPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">SellerDashboardPanel.java</span></div><h1>SellerDashboardPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.User;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+
+/** 卖家商品工作台。 */
+public final class SellerDashboardPanel extends JPanel implements Refreshable {
+
+  private final Marketplace market;
+  private final User user;
+  private final AppShell shell;
+<span class="nc" id="L26">  private final DefaultTableModel model =</span>
+<span class="nc" id="L27">      new DefaultTableModel(new Object[] {&quot;编号&quot;, &quot;标题&quot;, &quot;分类&quot;, &quot;价格&quot;, &quot;状态&quot;, &quot;版本&quot;, &quot;更新时间&quot;, &quot;违规标记&quot;}, 0) {</span>
+        @Override
+        public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L30">          return false;</span>
+        }
+      };
+<span class="nc" id="L33">  private final JTable table = new JTable(model);</span>
+<span class="nc" id="L34">  private List&lt;Product&gt; products = List.of();</span>
+
+<span class="nc" id="L36">  public SellerDashboardPanel(Marketplace market, User user, AppShell shell) {</span>
+<span class="nc" id="L37">    this.market = market;</span>
+<span class="nc" id="L38">    this.user = user;</span>
+<span class="nc" id="L39">    this.shell = shell;</span>
+<span class="nc" id="L40">    setLayout(new BorderLayout(0, 12));</span>
+<span class="nc" id="L41">    setBackground(Theme.BG);</span>
+<span class="nc" id="L42">    setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));</span>
+<span class="nc" id="L43">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L44">    add(tablePanel(), BorderLayout.CENTER);</span>
+<span class="nc" id="L45">    refreshData();</span>
+<span class="nc" id="L46">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L49">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L50">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L51">    JPanel texts = new JPanel();</span>
+<span class="nc" id="L52">    texts.setOpaque(false);</span>
+<span class="nc" id="L53">    texts.setLayout(new javax.swing.BoxLayout(texts, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L54">    JLabel title = Theme.title(&quot;我的商品&quot;, 20);</span>
+<span class="nc" id="L55">    title.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L56">    texts.add(title);</span>
+<span class="nc" id="L57">    JLabel hint = Theme.muted(&quot;草稿和审核未通过商品可修改后提交；已发布商品可直接修改描述和图片。&quot;);</span>
+<span class="nc" id="L58">    hint.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L59">    texts.add(hint);</span>
+<span class="nc" id="L60">    panel.add(texts, BorderLayout.WEST);</span>
+
+<span class="nc" id="L62">    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 4));</span>
+<span class="nc" id="L63">    actions.setOpaque(false);</span>
+<span class="nc" id="L64">    JButton create = Theme.primary(&quot;新建商品&quot;);</span>
+<span class="nc" id="L65">    create.addActionListener(event -&gt; openEditor(null));</span>
+<span class="nc" id="L66">    actions.add(create);</span>
+<span class="nc" id="L67">    JButton edit = Theme.secondary(&quot;编辑&quot;);</span>
+<span class="nc" id="L68">    edit.addActionListener(event -&gt; editSelected());</span>
+<span class="nc" id="L69">    actions.add(edit);</span>
+<span class="nc" id="L70">    JButton submit = Theme.secondary(&quot;提交审核&quot;);</span>
+<span class="nc" id="L71">    submit.addActionListener(event -&gt; submitSelected());</span>
+<span class="nc" id="L72">    actions.add(submit);</span>
+<span class="nc" id="L73">    JButton off = Theme.warning(&quot;下架&quot;);</span>
+<span class="nc" id="L74">    off.addActionListener(event -&gt; offShelfSelected());</span>
+<span class="nc" id="L75">    actions.add(off);</span>
+<span class="nc" id="L76">    JButton view = Theme.secondary(&quot;查看&quot;);</span>
+<span class="nc" id="L77">    view.addActionListener(event -&gt; viewSelected());</span>
+<span class="nc" id="L78">    actions.add(view);</span>
+<span class="nc" id="L79">    JButton refresh = Theme.secondary(&quot;刷新&quot;);</span>
+<span class="nc" id="L80">    refresh.addActionListener(event -&gt; refreshData());</span>
+<span class="nc" id="L81">    actions.add(refresh);</span>
+<span class="nc" id="L82">    panel.add(actions, BorderLayout.EAST);</span>
+<span class="nc" id="L83">    return panel;</span>
+  }
+
+  private JPanel tablePanel() {
+<span class="nc" id="L87">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L88">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L89">    Theme.styleTable(table);</span>
+<span class="nc" id="L90">    UiUtils.setColumnWidths(table, 60, 320, 100, 100, 100, 60, 145, 80);</span>
+<span class="nc" id="L91">    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L92">    UiUtils.colorColumn(</span>
+        table,
+        4,
+        value -&gt;
+<span class="nc" id="L96">            Arrays.stream(ProductStatus.values())</span>
+<span class="nc" id="L97">                .filter(status -&gt; status.label().equals(value))</span>
+<span class="nc" id="L98">                .findFirst()</span>
+<span class="nc" id="L99">                .map(UiUtils::productColor)</span>
+<span class="nc" id="L100">                .orElse(Theme.MUTED));</span>
+<span class="nc" id="L101">    JScrollPane scrollPane = new JScrollPane(table);</span>
+<span class="nc" id="L102">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L103">    panel.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L104">    JLabel footer = Theme.muted(&quot;已预约商品不能直接下架；审核期间不能编辑；违规下架为卖家终态。&quot;);</span>
+<span class="nc" id="L105">    footer.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));</span>
+<span class="nc" id="L106">    panel.add(footer, BorderLayout.SOUTH);</span>
+<span class="nc" id="L107">    return panel;</span>
+  }
+
+  @Override
+  public void refreshData() {
+    try {
+<span class="nc" id="L113">      products = market.catalog().listSellerProducts(user.getUserId());</span>
+<span class="nc" id="L114">      model.setRowCount(0);</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">      for (Product product : products) {</span>
+<span class="nc" id="L116">        model.addRow(</span>
+            new Object[] {
+<span class="nc" id="L118">              product.getProductId(),</span>
+<span class="nc" id="L119">              product.getTitle(),</span>
+<span class="nc" id="L120">              market.catalog().categoryName(product.getCategoryId()),</span>
+<span class="nc" id="L121">              Theme.money(product.getPrice()),</span>
+<span class="nc" id="L122">              product.getStatus().label(),</span>
+<span class="nc" id="L123">              product.getVersion(),</span>
+<span class="nc" id="L124">              UiUtils.dateTime(product.getUpdatedAt()),</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">              product.isViolationFlag() ? &quot;是&quot; : &quot;否&quot;</span>
+            });
+<span class="nc" id="L127">      }</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">      if (!products.isEmpty()) {</span>
+<span class="nc" id="L129">        table.setRowSelectionInterval(0, 0);</span>
+      }
+<span class="nc bnc" id="L131" title="All 2 branches missed.">      if (shell != null) {</span>
+<span class="nc" id="L132">        shell.refreshUnread();</span>
+      }
+<span class="nc" id="L134">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L135">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L136">    }</span>
+<span class="nc" id="L137">  }</span>
+
+  private Product selected() {
+<span class="nc" id="L140">    int row = UiUtils.selectedModelRow(table);</span>
+<span class="nc bnc" id="L141" title="All 4 branches missed.">    return row &lt; 0 || row &gt;= products.size() ? null : products.get(row);</span>
+  }
+
+  private void openEditor(Product product) {
+<span class="nc" id="L145">    ProductEditorDialog dialog =</span>
+<span class="nc" id="L146">        new ProductEditorDialog(UiUtils.windowOf(this), market, user, product, this::refreshData);</span>
+<span class="nc" id="L147">    dialog.setVisible(true);</span>
+<span class="nc" id="L148">  }</span>
+
+  private void editSelected() {
+<span class="nc" id="L151">    Product product = selected();</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">    if (product == null) {</span>
+<span class="nc" id="L153">      UiUtils.info(this, &quot;请先选择一件商品&quot;);</span>
+<span class="nc" id="L154">      return;</span>
+    }
+<span class="nc bnc" id="L156" title="All 2 branches missed.">    if (product.getStatus() == ProductStatus.PENDING_REVIEW</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        || product.getStatus() == ProductStatus.RESERVED</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">        || product.getStatus() == ProductStatus.SOLD</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        || product.getStatus() == ProductStatus.VIOLATED_OFF) {</span>
+<span class="nc" id="L160">      UiUtils.info(this, &quot;当前状态不能编辑商品，请等待审核或先处理预约&quot;);</span>
+<span class="nc" id="L161">      return;</span>
+    }
+<span class="nc" id="L163">    openEditor(product);</span>
+<span class="nc" id="L164">  }</span>
+
+  private void submitSelected() {
+<span class="nc" id="L167">    Product product = selected();</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">    if (product == null) {</span>
+<span class="nc" id="L169">      UiUtils.info(this, &quot;请先选择一件商品&quot;);</span>
+<span class="nc" id="L170">      return;</span>
+    }
+<span class="nc bnc" id="L172" title="All 2 branches missed.">    if (!UiUtils.confirm(this, &quot;确定将《&quot; + product.getTitle() + &quot;》提交审核吗？&quot;)) {</span>
+<span class="nc" id="L173">      return;</span>
+    }
+    try {
+<span class="nc" id="L176">      market.catalog().submitForReview(user.getUserId(), product.getProductId());</span>
+<span class="nc" id="L177">      UiUtils.info(this, &quot;已提交审核，请等待管理员处理&quot;);</span>
+<span class="nc" id="L178">      refreshData();</span>
+<span class="nc" id="L179">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L180">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L181">    }</span>
+<span class="nc" id="L182">  }</span>
+
+  private void offShelfSelected() {
+<span class="nc" id="L185">    Product product = selected();</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">    if (product == null) {</span>
+<span class="nc" id="L187">      UiUtils.info(this, &quot;请先选择一件商品&quot;);</span>
+<span class="nc" id="L188">      return;</span>
+    }
+<span class="nc bnc" id="L190" title="All 2 branches missed.">    if (!UiUtils.confirm(this, &quot;确定下架《&quot; + product.getTitle() + &quot;》吗？&quot;)) {</span>
+<span class="nc" id="L191">      return;</span>
+    }
+    try {
+<span class="nc" id="L194">      market.catalog().offShelf(user.getUserId(), product.getProductId());</span>
+<span class="nc" id="L195">      UiUtils.info(this, &quot;商品已下架；修改后可重新提交审核&quot;);</span>
+<span class="nc" id="L196">      refreshData();</span>
+<span class="nc" id="L197">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L198">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L199">    }</span>
+<span class="nc" id="L200">  }</span>
+
+  private void viewSelected() {
+<span class="nc" id="L203">    Product product = selected();</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">    if (product == null) {</span>
+<span class="nc" id="L205">      UiUtils.info(this, &quot;请先选择一件商品&quot;);</span>
+<span class="nc" id="L206">      return;</span>
+    }
+    try {
+<span class="nc" id="L209">      new ProductDetailDialog(UiUtils.windowOf(this), market, user, product).setVisible(true);</span>
+<span class="nc" id="L210">      refreshData();</span>
+<span class="nc" id="L211">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L212">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L213">    }</span>
+<span class="nc" id="L214">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductQuery.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain.value</a> &gt; <span class="el_source">ProductQuery.java</span></div><h1>ProductQuery.java</h1><pre class="source lang-java linenums">package com.campus.market.domain.value;
+
+import com.campus.market.domain.ProductCondition;
+import com.campus.market.domain.SortOrder;
+import java.math.BigDecimal;
+
+/** 商品组合查询条件。categoryId 为 0 表示不限分类。 */
+public record ProductQuery(
+    String keyword,
+    long categoryId,
+    BigDecimal minPrice,
+    BigDecimal maxPrice,
+    ProductCondition condition,
+    String campus,
+    SortOrder sort,
+    int page,
+    int pageSize) {
+
+<span class="fc" id="L19">  public ProductQuery {</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">    sort = sort == null ? SortOrder.PUBLISHED_DESC : sort;</span>
+<span class="fc" id="L21">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

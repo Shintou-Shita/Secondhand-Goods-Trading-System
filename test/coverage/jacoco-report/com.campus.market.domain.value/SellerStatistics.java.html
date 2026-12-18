@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SellerStatistics.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain.value</a> &gt; <span class="el_source">SellerStatistics.java</span></div><h1>SellerStatistics.java</h1><pre class="source lang-java linenums">package com.campus.market.domain.value;
+
+import com.campus.market.domain.ProductStatus;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** 卖家经营统计结果。统计口径在 StatisticsService 中集中实现。 */
+public class SellerStatistics {
+
+  private final LocalDateTime from;
+  private final LocalDateTime to;
+  private final Map&lt;ProductStatus, Integer&gt; productStatusCounts;
+  private final int reservationCount;
+  private final int completedCount;
+  private final int cancelledCount;
+
+  public SellerStatistics(
+      LocalDateTime from,
+      LocalDateTime to,
+      Map&lt;ProductStatus, Integer&gt; productStatusCounts,
+      int reservationCount,
+      int completedCount,
+<span class="fc" id="L25">      int cancelledCount) {</span>
+<span class="fc" id="L26">    this.from = from;</span>
+<span class="fc" id="L27">    this.to = to;</span>
+<span class="fc" id="L28">    EnumMap&lt;ProductStatus, Integer&gt; copy = new EnumMap&lt;&gt;(ProductStatus.class);</span>
+<span class="fc" id="L29">    copy.putAll(productStatusCounts);</span>
+<span class="fc" id="L30">    this.productStatusCounts = Collections.unmodifiableMap(copy);</span>
+<span class="fc" id="L31">    this.reservationCount = reservationCount;</span>
+<span class="fc" id="L32">    this.completedCount = completedCount;</span>
+<span class="fc" id="L33">    this.cancelledCount = cancelledCount;</span>
+<span class="fc" id="L34">  }</span>
+
+  public LocalDateTime getFrom() {
+<span class="nc" id="L37">    return from;</span>
+  }
+
+  public LocalDateTime getTo() {
+<span class="nc" id="L41">    return to;</span>
+  }
+
+  public Map&lt;ProductStatus, Integer&gt; getProductStatusCounts() {
+<span class="fc" id="L45">    return productStatusCounts;</span>
+  }
+
+  public int getReservationCount() {
+<span class="fc" id="L49">    return reservationCount;</span>
+  }
+
+  public int getCompletedCount() {
+<span class="fc" id="L53">    return completedCount;</span>
+  }
+
+  public int getCancelledCount() {
+<span class="fc" id="L57">    return cancelledCount;</span>
+  }
+
+  public int totalProducts() {
+<span class="fc" id="L61">    return productStatusCounts.values().stream().mapToInt(Integer::intValue).sum();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

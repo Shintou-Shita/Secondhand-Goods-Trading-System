@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">LoginPanel.java</span></div><h1>LoginPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.User;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
+/** 登录界面。 */
+public final class LoginPanel extends JPanel {
+
+  private final MainFrame frame;
+  private final Marketplace market;
+<span class="nc" id="L27">  private final JTextField accountField = Theme.textField(22);</span>
+<span class="nc" id="L28">  private final JPasswordField passwordField = new JPasswordField(22);</span>
+
+<span class="nc" id="L30">  public LoginPanel(MainFrame frame, Marketplace market) {</span>
+<span class="nc" id="L31">    this.frame = frame;</span>
+<span class="nc" id="L32">    this.market = market;</span>
+<span class="nc" id="L33">    setLayout(new BorderLayout());</span>
+<span class="nc" id="L34">    setBackground(Theme.BG);</span>
+<span class="nc" id="L35">    add(brandPanel(), BorderLayout.WEST);</span>
+<span class="nc" id="L36">    add(formPanel(), BorderLayout.CENTER);</span>
+<span class="nc" id="L37">  }</span>
+
+  private JPanel brandPanel() {
+<span class="nc" id="L40">    GradientPanel panel = new GradientPanel(new Color(0x0B5D57), new Color(0x129A8C));</span>
+<span class="nc" id="L41">    panel.setPreferredSize(new Dimension(520, 0));</span>
+<span class="nc" id="L42">    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L43">    panel.setBorder(BorderFactory.createEmptyBorder(120, 64, 60, 64));</span>
+
+<span class="nc" id="L45">    JLabel logo = new JLabel(&quot;拾光集市&quot;);</span>
+<span class="nc" id="L46">    logo.setFont(Theme.font(Font.BOLD, 44));</span>
+<span class="nc" id="L47">    logo.setForeground(Color.WHITE);</span>
+<span class="nc" id="L48">    logo.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L49">    panel.add(logo);</span>
+
+<span class="nc" id="L51">    JLabel english = new JLabel(&quot;CAMPUS  SECOND-HAND  MARKET&quot;);</span>
+<span class="nc" id="L52">    english.setFont(Theme.font(Font.PLAIN, 12));</span>
+<span class="nc" id="L53">    english.setForeground(new Color(0xC9F0E9));</span>
+<span class="nc" id="L54">    english.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L55">    panel.add(Box.createVerticalStrut(8));</span>
+<span class="nc" id="L56">    panel.add(english);</span>
+
+<span class="nc" id="L58">    panel.add(Box.createVerticalStrut(44));</span>
+<span class="nc" id="L59">    JLabel slogan = new JLabel(&quot;让闲置物品，在校园里继续发光。&quot;);</span>
+<span class="nc" id="L60">    slogan.setFont(Theme.font(Font.PLAIN, 20));</span>
+<span class="nc" id="L61">    slogan.setForeground(new Color(0xE8FAF6));</span>
+<span class="nc" id="L62">    slogan.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L63">    panel.add(slogan);</span>
+
+<span class="nc" id="L65">    panel.add(Box.createVerticalStrut(34));</span>
+<span class="nc" id="L66">    addFeature(panel, &quot;真实审核&quot;, &quot;商品经过管理员审核后才会公开&quot;);</span>
+<span class="nc" id="L67">    addFeature(panel, &quot;预约交易&quot;, &quot;在线预约，线下验货，状态全程可追踪&quot;);</span>
+<span class="nc" id="L68">    addFeature(panel, &quot;安全可追溯&quot;, &quot;关键操作留痕，违规商品及时下架&quot;);</span>
+<span class="nc" id="L69">    panel.add(Box.createVerticalGlue());</span>
+
+<span class="nc" id="L71">    JLabel footer = new JLabel(&quot;软件工程实验三 · Java Swing 实现&quot;);</span>
+<span class="nc" id="L72">    footer.setFont(Theme.font(Font.PLAIN, 12));</span>
+<span class="nc" id="L73">    footer.setForeground(new Color(0xB9E8E0));</span>
+<span class="nc" id="L74">    footer.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L75">    panel.add(footer);</span>
+<span class="nc" id="L76">    return panel;</span>
+  }
+
+  private void addFeature(JPanel parent, String title, String description) {
+<span class="nc" id="L80">    JLabel titleLabel = new JLabel(&quot;●  &quot; + title);</span>
+<span class="nc" id="L81">    titleLabel.setFont(Theme.font(Font.BOLD, 15));</span>
+<span class="nc" id="L82">    titleLabel.setForeground(Color.WHITE);</span>
+<span class="nc" id="L83">    titleLabel.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L84">    JLabel descriptionLabel = new JLabel(&quot;    &quot; + description);</span>
+<span class="nc" id="L85">    descriptionLabel.setFont(Theme.font(Font.PLAIN, 13));</span>
+<span class="nc" id="L86">    descriptionLabel.setForeground(new Color(0xC9F0E9));</span>
+<span class="nc" id="L87">    descriptionLabel.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L88">    parent.add(titleLabel);</span>
+<span class="nc" id="L89">    parent.add(Box.createVerticalStrut(3));</span>
+<span class="nc" id="L90">    parent.add(descriptionLabel);</span>
+<span class="nc" id="L91">    parent.add(Box.createVerticalStrut(18));</span>
+<span class="nc" id="L92">  }</span>
+
+  private JPanel formPanel() {
+<span class="nc" id="L95">    JPanel wrapper = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L96">    wrapper.setBackground(Theme.BG);</span>
+<span class="nc" id="L97">    JPanel card = Theme.card();</span>
+<span class="nc" id="L98">    card.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L99">    card.setPreferredSize(new Dimension(440, 520));</span>
+
+<span class="nc" id="L101">    GridBagConstraints constraints = new GridBagConstraints();</span>
+<span class="nc" id="L102">    constraints.gridx = 0;</span>
+<span class="nc" id="L103">    constraints.gridy = 0;</span>
+<span class="nc" id="L104">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L105">    constraints.anchor = GridBagConstraints.WEST;</span>
+<span class="nc" id="L106">    constraints.insets = new Insets(4, 4, 4, 4);</span>
+
+<span class="nc" id="L108">    JLabel title = Theme.title(&quot;欢迎回来&quot;, 28);</span>
+<span class="nc" id="L109">    card.add(title, constraints);</span>
+
+<span class="nc" id="L111">    constraints.gridy++;</span>
+<span class="nc" id="L112">    constraints.insets = new Insets(2, 4, 30, 4);</span>
+<span class="nc" id="L113">    card.add(Theme.muted(&quot;登录后继续浏览和交易校园闲置&quot;), constraints);</span>
+
+<span class="nc" id="L115">    constraints.gridy++;</span>
+<span class="nc" id="L116">    constraints.insets = new Insets(4, 4, 6, 4);</span>
+<span class="nc" id="L117">    card.add(fieldLabel(&quot;用户名 / 手机号&quot;), constraints);</span>
+
+<span class="nc" id="L119">    constraints.gridy++;</span>
+<span class="nc" id="L120">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L121">    constraints.weightx = 1;</span>
+<span class="nc" id="L122">    constraints.insets = new Insets(0, 4, 16, 4);</span>
+<span class="nc" id="L123">    accountField.setPreferredSize(new Dimension(320, 38));</span>
+<span class="nc" id="L124">    card.add(accountField, constraints);</span>
+
+<span class="nc" id="L126">    constraints.gridy++;</span>
+<span class="nc" id="L127">    constraints.insets = new Insets(4, 4, 6, 4);</span>
+<span class="nc" id="L128">    card.add(fieldLabel(&quot;密码&quot;), constraints);</span>
+
+<span class="nc" id="L130">    constraints.gridy++;</span>
+<span class="nc" id="L131">    constraints.insets = new Insets(0, 4, 24, 4);</span>
+<span class="nc" id="L132">    passwordField.setPreferredSize(new Dimension(320, 38));</span>
+<span class="nc" id="L133">    passwordField.setBorder(</span>
+<span class="nc" id="L134">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L135">            BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L136">            BorderFactory.createEmptyBorder(7, 10, 7, 10)));</span>
+<span class="nc" id="L137">    card.add(passwordField, constraints);</span>
+
+<span class="nc" id="L139">    constraints.gridy++;</span>
+<span class="nc" id="L140">    JButton loginButton = Theme.primary(&quot;登录&quot;);</span>
+<span class="nc" id="L141">    loginButton.setPreferredSize(new Dimension(320, 42));</span>
+<span class="nc" id="L142">    loginButton.addActionListener(event -&gt; login());</span>
+<span class="nc" id="L143">    card.add(loginButton, constraints);</span>
+
+<span class="nc" id="L145">    constraints.gridy++;</span>
+<span class="nc" id="L146">    constraints.insets = new Insets(12, 4, 26, 4);</span>
+<span class="nc" id="L147">    JButton registerLink = new JButton(&quot;还没有账号？立即注册&quot;);</span>
+<span class="nc" id="L148">    registerLink.setBorderPainted(false);</span>
+<span class="nc" id="L149">    registerLink.setContentAreaFilled(false);</span>
+<span class="nc" id="L150">    registerLink.setForeground(Theme.TEAL);</span>
+<span class="nc" id="L151">    registerLink.setFont(Theme.font(Font.PLAIN, 13));</span>
+<span class="nc" id="L152">    registerLink.setHorizontalAlignment(SwingConstants.LEFT);</span>
+<span class="nc" id="L153">    registerLink.addActionListener(event -&gt; frame.showRegister());</span>
+<span class="nc" id="L154">    card.add(registerLink, constraints);</span>
+
+<span class="nc" id="L156">    constraints.gridy++;</span>
+<span class="nc" id="L157">    constraints.insets = new Insets(0, 4, 0, 4);</span>
+<span class="nc" id="L158">    JPanel demo = new JPanel();</span>
+<span class="nc" id="L159">    demo.setOpaque(false);</span>
+<span class="nc" id="L160">    demo.setLayout(new BoxLayout(demo, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L161">    JLabel demoTitle = Theme.muted(&quot;演示账号（密码均为字母 + 数字）&quot;);</span>
+<span class="nc" id="L162">    demo.add(demoTitle);</span>
+<span class="nc" id="L163">    demo.add(Box.createVerticalStrut(5));</span>
+<span class="nc" id="L164">    demo.add(Theme.muted(&quot;管理员  admin / admin123&quot;));</span>
+<span class="nc" id="L165">    demo.add(Theme.muted(&quot;卖家    linxiao / seller123&quot;));</span>
+<span class="nc" id="L166">    demo.add(Theme.muted(&quot;买家    xiaobei / buyer123&quot;));</span>
+<span class="nc" id="L167">    card.add(demo, constraints);</span>
+
+<span class="nc" id="L169">    wrapper.add(card);</span>
+<span class="nc" id="L170">    passwordField.addActionListener(event -&gt; login());</span>
+<span class="nc" id="L171">    accountField.addActionListener(event -&gt; passwordField.requestFocusInWindow());</span>
+<span class="nc" id="L172">    return wrapper;</span>
+  }
+
+  private JLabel fieldLabel(String text) {
+<span class="nc" id="L176">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L177">    label.setFont(Theme.font(Font.BOLD, 13));</span>
+<span class="nc" id="L178">    label.setForeground(Theme.INK);</span>
+<span class="nc" id="L179">    return label;</span>
+  }
+
+  public void reset() {
+<span class="nc" id="L183">    accountField.setText(&quot;&quot;);</span>
+<span class="nc" id="L184">    passwordField.setText(&quot;&quot;);</span>
+<span class="nc" id="L185">    accountField.requestFocusInWindow();</span>
+<span class="nc" id="L186">  }</span>
+
+  private void login() {
+<span class="nc" id="L189">    String account = accountField.getText();</span>
+<span class="nc" id="L190">    String password = new String(passwordField.getPassword());</span>
+    try {
+<span class="nc" id="L192">      User user = market.login(account, password);</span>
+<span class="nc" id="L193">      passwordField.setText(&quot;&quot;);</span>
+<span class="nc" id="L194">      frame.showHome(user);</span>
+<span class="nc" id="L195">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L196">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L197">    }</span>
+<span class="nc" id="L198">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

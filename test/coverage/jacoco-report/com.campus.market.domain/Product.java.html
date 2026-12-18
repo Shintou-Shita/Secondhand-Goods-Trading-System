@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Product.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">Product.java</span></div><h1>Product.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/** 商品聚合根。状态迁移由 CatalogService、ReviewService 和 ReportService 统一控制。 */
+public class Product {
+
+  private long productId;
+  private long sellerId;
+  private long categoryId;
+  private String title;
+  private String description;
+<span class="fc" id="L16">  private BigDecimal price = BigDecimal.ZERO;</span>
+  private ProductCondition condition;
+  private String campus;
+<span class="fc" id="L19">  private ProductStatus status = ProductStatus.DRAFT;</span>
+<span class="fc" id="L20">  private List&lt;ProductImage&gt; images = new ArrayList&lt;&gt;();</span>
+  private boolean violationFlag;
+<span class="fc" id="L22">  private int version = 1;</span>
+  private String rejectReason;
+  private LocalDateTime createdAt;
+  private LocalDateTime updatedAt;
+  private LocalDateTime publishedAt;
+  private LocalDateTime soldAt;
+
+<span class="fc" id="L29">  public Product() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L31">  }</span>
+
+  public long getProductId() {
+<span class="fc" id="L34">    return productId;</span>
+  }
+
+  public void setProductId(long productId) {
+<span class="fc" id="L38">    this.productId = productId;</span>
+<span class="fc" id="L39">  }</span>
+
+  public long getSellerId() {
+<span class="fc" id="L42">    return sellerId;</span>
+  }
+
+  public void setSellerId(long sellerId) {
+<span class="fc" id="L46">    this.sellerId = sellerId;</span>
+<span class="fc" id="L47">  }</span>
+
+  public long getCategoryId() {
+<span class="fc" id="L50">    return categoryId;</span>
+  }
+
+  public void setCategoryId(long categoryId) {
+<span class="fc" id="L54">    this.categoryId = categoryId;</span>
+<span class="fc" id="L55">  }</span>
+
+  public String getTitle() {
+<span class="fc" id="L58">    return title;</span>
+  }
+
+  public void setTitle(String title) {
+<span class="fc" id="L62">    this.title = title;</span>
+<span class="fc" id="L63">  }</span>
+
+  public String getDescription() {
+<span class="fc" id="L66">    return description;</span>
+  }
+
+  public void setDescription(String description) {
+<span class="fc" id="L70">    this.description = description;</span>
+<span class="fc" id="L71">  }</span>
+
+  public BigDecimal getPrice() {
+<span class="fc" id="L74">    return price;</span>
+  }
+
+  public void setPrice(BigDecimal price) {
+<span class="fc" id="L78">    this.price = price;</span>
+<span class="fc" id="L79">  }</span>
+
+  public ProductCondition getCondition() {
+<span class="fc" id="L82">    return condition;</span>
+  }
+
+  public void setCondition(ProductCondition condition) {
+<span class="fc" id="L86">    this.condition = condition;</span>
+<span class="fc" id="L87">  }</span>
+
+  public String getCampus() {
+<span class="fc" id="L90">    return campus;</span>
+  }
+
+  public void setCampus(String campus) {
+<span class="fc" id="L94">    this.campus = campus;</span>
+<span class="fc" id="L95">  }</span>
+
+  public ProductStatus getStatus() {
+<span class="fc" id="L98">    return status;</span>
+  }
+
+  public void setStatus(ProductStatus status) {
+<span class="fc" id="L102">    this.status = status;</span>
+<span class="fc" id="L103">  }</span>
+
+  public List&lt;ProductImage&gt; getImages() {
+<span class="fc" id="L106">    return images;</span>
+  }
+
+  public void setImages(List&lt;ProductImage&gt; images) {
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">    this.images = images == null ? new ArrayList&lt;&gt;() : images;</span>
+<span class="fc" id="L111">  }</span>
+
+  public boolean isViolationFlag() {
+<span class="fc" id="L114">    return violationFlag;</span>
+  }
+
+  public void setViolationFlag(boolean violationFlag) {
+<span class="fc" id="L118">    this.violationFlag = violationFlag;</span>
+<span class="fc" id="L119">  }</span>
+
+  public int getVersion() {
+<span class="fc" id="L122">    return version;</span>
+  }
+
+  public void setVersion(int version) {
+<span class="fc" id="L126">    this.version = version;</span>
+<span class="fc" id="L127">  }</span>
+
+  public String getRejectReason() {
+<span class="fc" id="L130">    return rejectReason;</span>
+  }
+
+  public void setRejectReason(String rejectReason) {
+<span class="fc" id="L134">    this.rejectReason = rejectReason;</span>
+<span class="fc" id="L135">  }</span>
+
+  public LocalDateTime getCreatedAt() {
+<span class="nc" id="L138">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L142">    this.createdAt = createdAt;</span>
+<span class="fc" id="L143">  }</span>
+
+  public LocalDateTime getUpdatedAt() {
+<span class="fc" id="L146">    return updatedAt;</span>
+  }
+
+  public void setUpdatedAt(LocalDateTime updatedAt) {
+<span class="fc" id="L150">    this.updatedAt = updatedAt;</span>
+<span class="fc" id="L151">  }</span>
+
+  public LocalDateTime getPublishedAt() {
+<span class="fc" id="L154">    return publishedAt;</span>
+  }
+
+  public void setPublishedAt(LocalDateTime publishedAt) {
+<span class="fc" id="L158">    this.publishedAt = publishedAt;</span>
+<span class="fc" id="L159">  }</span>
+
+  public LocalDateTime getSoldAt() {
+<span class="nc" id="L162">    return soldAt;</span>
+  }
+
+  public void setSoldAt(LocalDateTime soldAt) {
+<span class="fc" id="L166">    this.soldAt = soldAt;</span>
+<span class="fc" id="L167">  }</span>
+
+  public boolean isPubliclyListed() {
+<span class="nc bnc" id="L170" title="All 4 branches missed.">    return status.isPubliclyListed() &amp;&amp; !violationFlag;</span>
+  }
+
+  public boolean isDirectlyViewable() {
+<span class="pc bpc" id="L174" title="1 of 4 branches missed.">    return status.isDirectlyViewable() &amp;&amp; !violationFlag;</span>
+  }
+
+  public String coverImage() {
+<span class="nc bnc" id="L178" title="All 2 branches missed.">    return images.isEmpty() ? &quot;&quot; : images.get(0).getUrl();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

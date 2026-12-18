@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="Lab4DefectRules"
+         xmlns="http://pmd.sourceforge.io/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.io/ruleset/2.0.0 https://pmd.github.io/schema/ruleset_2_0_0.xsd">
+  <description>实验四缺陷检测规则集：关注错误倾向、最佳实践、并发与安全问题，排除纯代码风格规则。</description>
+  <rule ref="category/java/errorprone.xml"/>
+  <rule ref="category/java/bestpractices.xml"/>
+  <rule ref="category/java/multithreading.xml"/>
+  <rule ref="category/java/performance.xml"/>
+  <rule ref="category/java/security.xml"/>
+</ruleset>

@@ -1,0 +1,26 @@
+{
+  "tool": "Jazzer 0.30.0 (jazzer-junit, JUnit 5 集成)",
+  "target": "com.campus.market.fuzz.CatalogSearchFuzzTest#searchWithNullableCampus",
+  "command_before_fix": "JAZZER_FUZZ=1 mvn -B -o test",
+  "crash_cases": [
+    {
+      "id": "FUZZ-001",
+      "artifact": "crashes/crash-empty-input.bin",
+      "input_bytes": 0,
+      "input_hex": "",
+      "decoded_args": {
+        "keyword": "",
+        "campusText": "",
+        "selector": 0,
+        "campus": null
+      },
+      "exception": "java.lang.NullPointerException",
+      "message": "Cannot invoke \"String.isBlank()\" because the return value of \"com.campus.market.domain.value.ProductQuery.campus()\" is null",
+      "top_frame": "com.campus.market.service.CatalogService.lambda$search$10(CatalogService.java:274)",
+      "related_defect": "D4",
+      "reproduce_before_fix": "将 crash-empty-input.bin 放入 src/test/resources/com/campus/market/fuzz/CatalogSearchFuzzTestInputs/searchWithNullableCampus/ 后执行 mvn -B -o test（未修复版本会抛出同样 NPE）",
+      "fix": "CatalogService.search 的校区过滤增加 query.campus() == null 判断",
+      "reproduction_after_fix": "mvn -B -o test（回归模式）通过，0 个错误；JAZZER_FUZZ=1 模糊运行 15 秒共 1,346,303 次执行未再发现崩溃"
+    }
+  ]
+}

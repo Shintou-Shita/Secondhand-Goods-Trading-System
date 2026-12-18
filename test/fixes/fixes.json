@@ -1,0 +1,81 @@
+{
+  "fixed_defects": [
+    {
+      "id": "D1",
+      "type": "资源泄漏（文件句柄未关闭）",
+      "CWE": "CWE-772",
+      "file": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+      "line_before": 35,
+      "detected_by": ["SpotBugs:OS_OPEN_STREAM", "SpotBugs:OBL_UNSATISFIED_OBLIGATION", "PMD:CloseResource", "LLM"],
+      "before": "FileInputStream input = new FileInputStream(file.toFile());\nbyte[] bytes = input.readAllBytes();\nString content = new String(bytes);",
+      "after": "try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {\n  MarketData data = gson.fromJson(reader, MarketData.class);\n  ...\n}",
+      "explanation": "改为 try-with-resources 按 UTF-8 读取，正常/异常路径都会自动关闭底层文件句柄。"
+    },
+    {
+      "id": "D2",
+      "type": "依赖平台默认字符集",
+      "CWE": "CWE-838",
+      "file": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+      "line_before": 38,
+      "detected_by": ["SpotBugs:DM_DEFAULT_ENCODING", "PMD:RelianceOnDefaultCharset", "LLM"],
+      "before": "String content = new String(bytes);",
+      "after": "Files.newBufferedReader(file, StandardCharsets.UTF_8)",
+      "explanation": "显式指定 UTF-8，避免默认字符集不同的环境中 JSON 中文内容乱码或加载失败。"
+    },
+    {
+      "id": "D3",
+      "type": "空指针解引用（分类不存在）",
+      "CWE": "CWE-476",
+      "file": "src/main/java/com/campus/market/service/CatalogService.java",
+      "line_before": 326,
+      "detected_by": ["SpotBugs:UCF_USELESS_CONTROL_FLOW", "LLM"],
+      "before": "Category category = data.findCategory(categoryId).orElse(null);\nif (category == null) {\n  // 缺少返回\n}\nreturn category.getName();",
+      "after": "return data.findCategory(categoryId).map(Category::getName).orElse(\"未分类\");",
+      "explanation": "分类不存在时返回兜底名称“未分类”，避免空 if 分支后继续解引用导致 NullPointerException。"
+    },
+    {
+      "id": "D4",
+      "type": "空指针解引用（可选查询条件 campus 为 null）",
+      "CWE": "CWE-476",
+      "file": "src/main/java/com/campus/market/service/CatalogService.java",
+      "line_before": 274,
+      "detected_by": ["LLM", "Jazzer 模糊测试（崩溃用例 FUZZ-001）"],
+      "before": "query.campus().isBlank() || product.getCampus().equals(query.campus())",
+      "after": "query.campus() == null\n    || query.campus().isBlank()\n    || product.getCampus().equals(query.campus())",
+      "explanation": "恢复 campus 为 null 时表示不限校区的语义，避免所有游客/无校区筛选查询崩溃；Jazzer 崩溃用例回归通过。"
+    },
+    {
+      "id": "D5",
+      "type": "空指针解引用（期望交易时间未判空）",
+      "CWE": "CWE-476",
+      "file": "src/main/java/com/campus/market/service/ReservationService.java",
+      "line_before": 68,
+      "detected_by": ["LLM"],
+      "before": "if (!expectedTime.isAfter(now)) {",
+      "after": "if (expectedTime == null || !expectedTime.isAfter(now)) {",
+      "explanation": "对 null 期望时间抛出业务 ValidationException，而不是 NullPointerException。"
+    },
+    {
+      "id": "D6",
+      "type": "价格小数位校验边界错误",
+      "CWE": "CWE-20",
+      "file": "src/main/java/com/campus/market/service/CatalogService.java",
+      "line_before": 383,
+      "detected_by": ["LLM"],
+      "before": "if (draft.price().scale() > 3) {",
+      "after": "if (draft.price().scale() > 2) {",
+      "explanation": "与需求“价格最多保留两位小数”一致，拒绝 10.001 等三位小数价格。"
+    },
+    {
+      "id": "D7",
+      "type": "无效局部变量（死存储）",
+      "CWE": "CWE-563",
+      "file": "src/main/java/com/campus/market/service/AuditService.java",
+      "line_before": 63,
+      "detected_by": ["SpotBugs:DLS_DEAD_LOCAL_STORE", "PMD:UnusedLocalVariable"],
+      "before": "User admin = guard.requireRole(adminId, Role.ADMIN);",
+      "after": "guard.requireRole(adminId, Role.ADMIN);",
+      "explanation": "保留权限校验副作用，移除未使用的局部变量及多余 import。"
+    }
+  ]
+}

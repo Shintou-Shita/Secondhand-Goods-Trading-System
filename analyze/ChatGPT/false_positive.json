@@ -1,0 +1,38 @@
+{
+  "1": {
+    "CWE": "CWE-208",
+    "name": "PasswordComparisonTimingAttack",
+    "File": "src/main/java/com/campus/market/infrastructure/PasswordHasher.java",
+    "Line": "60",
+    "At": "return MessageDigest.isEqual(expected, actual);",
+    "verified": false,
+    "reason": "模型认为密码哈希比较存在时序攻击风险，但代码实际使用 MessageDigest.isEqual 进行常量时间比较，属于误报。"
+  },
+  "2": {
+    "CWE": "CWE-362",
+    "name": "ConcurrentReservationRaceCondition",
+    "File": "src/main/java/com/campus/market/service/ReservationService.java",
+    "Line": "50",
+    "At": "synchronized (data) {",
+    "verified": false,
+    "reason": "模型担心两个买家并发预约会生成两条有效预约；reserve() 全程持有同一 data 锁并在临界区内检查商品状态和有效预约，现有 200 线程并发测试也验证只有 1 个成功，属误报。"
+  },
+  "3": {
+    "CWE": "CWE-362",
+    "name": "TemporaryFileCollisionOnSave",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "57",
+    "At": "Path temporary = file.resolveSibling(file.getFileName() + \".tmp\");",
+    "verified": false,
+    "reason": "模型认为固定 .tmp 文件名会在并发保存时互相覆盖；所有业务写操作都在 synchronized (data) 临界区内串行调用 data.save()，单实例下不会并发写同一临时文件，属误报。"
+  },
+  "4": {
+    "CWE": "CWE-20",
+    "name": "MissingImageCountValidation",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "418",
+    "At": "if (clean.size() < 1 || clean.size() > 9) {",
+    "verified": false,
+    "reason": "模型声称商品图片数量没有校验，实际 validateDraft() 调用的 validateImages() 已限制为 1 至 9 张，且过滤空白 URL 后再计数，属误报。"
+  }
+}

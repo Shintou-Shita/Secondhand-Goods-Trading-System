@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-18T18:58:47.203">
+<file name="project/src/main/java/com/campus/market/App.java">
+<violation beginline="18" endline="18" begincolumn="7" endcolumn="13" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market" class="App" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+<violation beginline="28" endline="28" begincolumn="54" endcolumn="60" rule="DoNotUseThreads" ruleset="Multithreading" package="com.campus.market" class="App" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#donotusethreads" priority="3">
+To be compliant to J2EE, a webapp should not use any thread.
+</violation>
+<violation beginline="31" endline="31" begincolumn="13" endcolumn="19" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market" class="App" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+<violation beginline="32" endline="32" begincolumn="13" endcolumn="19" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market" class="App" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+<violation beginline="34" endline="34" begincolumn="13" endcolumn="33" rule="AvoidPrintStackTrace" ruleset="Best Practices" package="com.campus.market" class="App" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#avoidprintstacktrace" priority="3">
+Avoid printStackTrace(); use a logger call instead.
+</violation>
+<violation beginline="41" endline="41" begincolumn="39" endcolumn="52" rule="UseVarargs" ruleset="Best Practices" package="com.campus.market" class="App" method="resolveDataFile" variable="args" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#usevarargs" priority="4">
+Consider using varargs for methods or constructors which take an array the last parameter.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/Marketplace.java">
+<violation beginline="36" endline="36" begincolumn="32" endcolumn="40" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="sessions" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field sessions has the same name as a method
+</violation>
+<violation beginline="37" endline="37" begincolumn="29" endcolumn="33" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="auth" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field auth has the same name as a method
+</violation>
+<violation beginline="38" endline="38" begincolumn="30" endcolumn="35" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="audit" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field audit has the same name as a method
+</violation>
+<violation beginline="39" endline="39" begincolumn="37" endcolumn="50" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="notifications" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field notifications has the same name as a method
+</violation>
+<violation beginline="40" endline="40" begincolumn="32" endcolumn="39" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="catalog" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field catalog has the same name as a method
+</violation>
+<violation beginline="41" endline="41" begincolumn="31" endcolumn="38" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="reviews" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field reviews has the same name as a method
+</violation>
+<violation beginline="42" endline="42" begincolumn="36" endcolumn="48" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="reservations" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field reservations has the same name as a method
+</violation>
+<violation beginline="43" endline="43" begincolumn="31" endcolumn="38" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="reports" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field reports has the same name as a method
+</violation>
+<violation beginline="44" endline="44" begincolumn="35" endcolumn="45" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market" class="Marketplace" variable="statistics" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field statistics has the same name as a method
+</violation>
+<violation beginline="184" endline="186" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market" class="Marketplace" method="findUser" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/AccountStatus.java">
+<violation beginline="8" endline="8" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="AccountStatus" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/NotificationType.java">
+<violation beginline="11" endline="11" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="NotificationType" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/ProductCondition.java">
+<violation beginline="10" endline="10" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="ProductCondition" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/ProductStatus.java">
+<violation beginline="14" endline="14" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="ProductStatus" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/ReportStatus.java">
+<violation beginline="9" endline="9" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="ReportStatus" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/ReservationStatus.java">
+<violation beginline="11" endline="11" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="ReservationStatus" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/ReviewStatus.java">
+<violation beginline="9" endline="9" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="ReviewStatus" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/Role.java">
+<violation beginline="9" endline="9" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="Role" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/SortOrder.java">
+<violation beginline="9" endline="9" begincolumn="24" endcolumn="29" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.domain" class="SortOrder" variable="label" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field label has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/domain/value/SellerStatistics.java">
+<violation beginline="28" endline="28" begincolumn="5" endcolumn="36" rule="LooseCoupling" ruleset="Best Practices" package="com.campus.market.domain.value" class="SellerStatistics" method="SellerStatistics" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#loosecoupling" priority="3">
+Avoid using implementation types like 'EnumMap'; use the interface instead
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/AuthException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="AuthException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/ConflictException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="ConflictException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/MarketException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="MarketException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="6" endline="6" begincolumn="24" endcolumn="28" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.exception" class="MarketException" variable="code" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field code has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/NotFoundException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="NotFoundException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/PermissionException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="PermissionException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/exception/ValidationException.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.exception" class="ValidationException" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/infrastructure/JsonDataStore.java">
+<violation beginline="17" endline="17" begincolumn="22" endcolumn="26" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.infrastructure" class="JsonDataStore" variable="file" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field file has the same name as a method
+</violation>
+<violation beginline="35" endline="35" begincolumn="23" endcolumn="28" rule="CloseResource" ruleset="Error Prone" package="com.campus.market.infrastructure" class="JsonDataStore" method="load" variable="input" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#closeresource" priority="3">
+Ensure that resources like this FileInputStream object are closed after use
+</violation>
+<violation beginline="35" endline="35" begincolumn="35" endcolumn="50" rule="AvoidFileStream" ruleset="Performance" package="com.campus.market.infrastructure" class="JsonDataStore" method="load" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidfilestream" priority="1">
+Avoid instantiating FileInputStream, FileOutputStream, FileReader, or FileWriter
+</violation>
+<violation beginline="38" endline="38" begincolumn="24" endcolumn="41" rule="RelianceOnDefaultCharset" ruleset="Best Practices" package="com.campus.market.infrastructure" class="JsonDataStore" method="load" variable="content" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#relianceondefaultcharset" priority="3">
+Specify a character set instead of relying on the default charset
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/infrastructure/MarketData.java">
+<violation beginline="31" endline="31" begincolumn="29" endcolumn="55" rule="UseConcurrentHashMap" ruleset="Multithreading" package="com.campus.market.infrastructure" class="MarketData" variable="counters" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#useconcurrenthashmap" priority="3">
+If you run in Java5 or newer and have concurrent access, you should use the ConcurrentHashMap implementation
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/infrastructure/PasswordHasher.java">
+<violation beginline="27" endline="27" begincolumn="22" endcolumn="27" rule="AvoidLiteralsInIfCondition" ruleset="Error Prone" package="com.campus.market.infrastructure" class="PasswordHasher" method="PasswordHasher" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidliteralsinifcondition" priority="3">
+Avoid using literals such as 1_000 in if statements
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/infrastructure/TimeProvider.java">
+<violation beginline="6" endline="6" begincolumn="8" endcolumn="17" rule="ImplicitFunctionalInterface" ruleset="Best Practices" package="com.campus.market.infrastructure" class="TimeProvider" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#implicitfunctionalinterface" priority="2">
+Annotate this interface with @FunctionalInterface or with @SuppressWarnings("PMD.ImplicitFunctionalInterface") to clarify your intent.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/AuditService.java">
+<violation beginline="38" endline="52" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="AuditService" method="record" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="62" endline="98" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="AuditService" method="query" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="63" endline="63" begincolumn="12" endcolumn="17" rule="UnusedLocalVariable" ruleset="Best Practices" package="com.campus.market.service" class="AuditService" method="query" variable="admin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#unusedlocalvariable" priority="3">
+Avoid unused local variables such as 'admin'.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/AuthService.java">
+<violation beginline="37" endline="37" begincolumn="32" endcolumn="40" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.service" class="AuthService" variable="sessions" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field sessions has the same name as a method
+</violation>
+<violation beginline="62" endline="92" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="AuthService" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="86" endline="86" begincolumn="11" endcolumn="17" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="AuthService" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "USER" appears 8 times in this file; the first occurrence is on line 86
+</violation>
+<violation beginline="89" endline="89" begincolumn="11" endcolumn="20" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="AuthService" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "SUCCESS" appears 4 times in this file; the first occurrence is on line 89
+</violation>
+<violation beginline="101" endline="127" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="AuthService" method="createPresetAdmin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="136" endline="209" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="AuthService" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="139" endline="139" begincolumn="58" endcolumn="65" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="AuthService" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "LOGIN" appears 5 times in this file; the first occurrence is on line 139
+</violation>
+<violation beginline="139" endline="139" begincolumn="67" endcolumn="75" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="AuthService" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "FAILED" appears 4 times in this file; the first occurrence is on line 139
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/CatalogService.java">
+<violation beginline="53" endline="76" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="createDraft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="70" endline="70" begincolumn="11" endcolumn="20" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="createDraft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "PRODUCT" appears 5 times in this file; the first occurrence is on line 70
+</violation>
+<violation beginline="73" endline="73" begincolumn="11" endcolumn="20" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="createDraft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "SUCCESS" appears 6 times in this file; the first occurrence is on line 73
+</violation>
+<violation beginline="81" endline="102" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="updateDraft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="108" endline="142" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="updatePublishedContent" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="147" endline="173" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="offShelf" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="178" endline="213" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="submitForReview" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="217" endline="226" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="listSellerProducts" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="230" endline="238" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="listAllProducts" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="243" endline="281" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="search" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="286" endline="305" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="getForViewer" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="310" endline="312" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="getProduct" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="316" endline="321" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="categories" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="334" endline="353" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="CatalogService" method="createCategory" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="383" endline="383" begincolumn="33" endcolumn="34" rule="AvoidLiteralsInIfCondition" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="validateDraft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidliteralsinifcondition" priority="3">
+Avoid using literals such as 3 in if statements
+</violation>
+<violation beginline="418" endline="418" begincolumn="9" endcolumn="21" rule="UseCollectionIsEmpty" ruleset="Best Practices" package="com.campus.market.service" class="CatalogService" method="validateImages" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#usecollectionisempty" priority="3">
+Substitute calls to size() == 0 (or size() != 0, size() &gt; 0, size() &lt; 1) with calls to isEmpty()
+</violation>
+<violation beginline="422" endline="422" begincolumn="26" endcolumn="29" rule="AvoidLiteralsInIfCondition" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="validateImages" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidliteralsinifcondition" priority="3">
+Avoid using literals such as 300 in if statements
+</violation>
+<violation beginline="443" endline="443" begincolumn="62" endcolumn="69" rule="AssignmentInOperand" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="buildImages" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#assignmentinoperand" priority="3">
+Avoid assignment to index in operand
+</violation>
+<violation beginline="502" endline="502" begincolumn="24" endcolumn="25" rule="AvoidLiteralsInIfCondition" ruleset="Error Prone" package="com.campus.market.service" class="CatalogService" method="validateQuery" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidliteralsinifcondition" priority="3">
+Avoid using literals such as 1 in if statements
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/NotificationService.java">
+<violation beginline="32" endline="56" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="NotificationService" method="notify" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="61" endline="69" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="NotificationService" method="listFor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="74" endline="80" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="NotificationService" method="unreadCount" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="85" endline="99" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="NotificationService" method="markRead" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="104" endline="116" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="NotificationService" method="markAllRead" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/ReportService.java">
+<violation beginline="54" endline="107" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="submit" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="101" endline="101" begincolumn="11" endcolumn="19" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="ReportService" method="submit" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "REPORT" appears 5 times in this file; the first occurrence is on line 101
+</violation>
+<violation beginline="104" endline="104" begincolumn="11" endcolumn="20" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="ReportService" method="submit" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "SUCCESS" appears 4 times in this file; the first occurrence is on line 104
+</violation>
+<violation beginline="111" endline="117" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="pendingReports" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="121" endline="129" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="allReports" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="133" endline="137" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="reportsForProduct" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="146" endline="235" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="handle" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="244" endline="305" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="disableSeller" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="309" endline="311" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReportService" method="report" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/ReservationService.java">
+<violation beginline="50" endline="108" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="reserve" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="94" endline="94" begincolumn="11" endcolumn="24" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="ReservationService" method="reserve" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "RESERVATION" appears 18 times in this file; the first occurrence is on line 94
+</violation>
+<violation beginline="104" endline="104" begincolumn="11" endcolumn="20" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="ReservationService" method="reserve" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "SUCCESS" appears 7 times in this file; the first occurrence is on line 104
+</violation>
+<violation beginline="113" endline="156" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="confirm" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="161" endline="204" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="complete" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="209" endline="246" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="cancelByBuyer" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="251" endline="287" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="rejectBySeller" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="292" endline="326" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="cancelBySeller" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="331" endline="347" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="expireOverdue" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="352" endline="389" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="cancelForViolation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="393" endline="402" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="listForBuyer" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="406" endline="419" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="listForSeller" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="423" endline="425" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReservationService" method="getReservation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/ReviewService.java">
+<violation beginline="41" endline="49" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReviewService" method="pendingTasks" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="53" endline="55" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReviewService" method="task" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="64" endline="138" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="ReviewService" method="review" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="101" endline="101" begincolumn="13" endcolumn="22" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.service" class="ReviewService" method="review" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "PRODUCT" appears 4 times in this file; the first occurrence is on line 101
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/SchedulerService.java">
+<violation beginline="12" endline="17" begincolumn="7" endcolumn="13" rule="DoNotUseThreads" ruleset="Multithreading" package="com.campus.market.service" class="SchedulerService" variable="executor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#donotusethreads" priority="3">
+To be compliant to J2EE, a webapp should not use any thread.
+</violation>
+<violation beginline="14" endline="14" begincolumn="33" endcolumn="39" rule="DoNotUseThreads" ruleset="Multithreading" package="com.campus.market.service" class="SchedulerService" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#donotusethreads" priority="3">
+To be compliant to J2EE, a webapp should not use any thread.
+</violation>
+<violation beginline="24" endline="35" begincolumn="5" endcolumn="26" rule="DoNotUseThreads" ruleset="Multithreading" package="com.campus.market.service" class="SchedulerService" method="start" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#donotusethreads" priority="3">
+To be compliant to J2EE, a webapp should not use any thread.
+</violation>
+<violation beginline="30" endline="30" begincolumn="13" endcolumn="19" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market.service" class="SchedulerService" method="start" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+<violation beginline="40" endline="40" begincolumn="5" endcolumn="27" rule="DoNotUseThreads" ruleset="Multithreading" package="com.campus.market.service" class="SchedulerService" method="close" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#donotusethreads" priority="3">
+To be compliant to J2EE, a webapp should not use any thread.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/SessionManager.java">
+<violation beginline="15" endline="15" begincolumn="26" endcolumn="33" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.service" class="SessionManager" variable="timeout" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field timeout has the same name as a method
+</violation>
+<violation beginline="33" endline="33" begincolumn="20" endcolumn="24" rule="NullAssignment" ruleset="Error Prone" package="com.campus.market.service" class="SessionManager" method="logout" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nullassignment" priority="3">
+Assigning an Object to null is a code smell.  Consider refactoring.
+</violation>
+<violation beginline="47" endline="47" begincolumn="17" endcolumn="21" rule="NullAssignment" ruleset="Error Prone" package="com.campus.market.service" class="SessionManager" method="current" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nullassignment" priority="3">
+Assigning an Object to null is a code smell.  Consider refactoring.
+</violation>
+<violation beginline="57" endline="57" begincolumn="17" endcolumn="21" rule="NullAssignment" ruleset="Error Prone" package="com.campus.market.service" class="SessionManager" method="peek" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nullassignment" priority="3">
+Assigning an Object to null is a code smell.  Consider refactoring.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/service/StatisticsService.java">
+<violation beginline="42" endline="88" begincolumn="5" endcolumn="6" rule="AvoidSynchronizedStatement" ruleset="Multithreading" package="com.campus.market.service" class="StatisticsService" method="summary" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#avoidsynchronizedstatement" priority="3">
+Use ReentrantLock rather than synchronization
+</violation>
+<violation beginline="53" endline="53" begincolumn="35" endcolumn="84" rule="UseConcurrentHashMap" ruleset="Multithreading" package="com.campus.market.service" class="StatisticsService" method="summary" variable="statusCounts" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#useconcurrenthashmap" priority="3">
+If you run in Java5 or newer and have concurrent access, you should use the ConcurrentHashMap implementation
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/tools/ScreenshotGenerator.java">
+<violation beginline="32" endline="32" begincolumn="17" endcolumn="23" rule="CloseResource" ruleset="Error Prone" package="com.campus.market.tools" class="ScreenshotGenerator" method="main" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#closeresource" priority="3">
+Ensure that resources like this Marketplace object are closed after use
+</violation>
+<violation beginline="64" endline="64" begincolumn="5" endcolumn="11" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market.tools" class="ScreenshotGenerator" method="main" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+<violation beginline="88" endline="88" begincolumn="5" endcolumn="11" rule="SystemPrintln" ruleset="Best Practices" package="com.campus.market.tools" class="ScreenshotGenerator" method="render" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#systemprintln" priority="2">
+Usage of System.out/err
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/AdminLogPanel.java">
+<violation beginline="28" endline="28" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="AdminLogPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="30" endline="30" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="AdminLogPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.AdminLogPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="128" endline="128" begincolumn="10" endcolumn="15" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="AdminLogPanel" method="setSpinner" variable="value" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+<violation beginline="169" endline="178" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="AdminLogPanel" method="query" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="192" endline="192" begincolumn="28" endcolumn="37" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="AdminLogPanel" method="toDate" variable="date" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/AdminProductsPanel.java">
+<violation beginline="21" endline="21" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="AdminProductsPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="23" endline="23" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="AdminProductsPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.AdminProductsPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="100" endline="110" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="AdminProductsPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/AdminReportPanel.java">
+<violation beginline="24" endline="24" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="AdminReportPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="26" endline="26" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="AdminReportPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.AdminReportPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="130" endline="137" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="AdminReportPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="193" endline="193" begincolumn="26" endcolumn="36" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.ui" class="AdminReportPanel" method="rejectSelected" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "\u8bf7\u5148\u9009\u62e9\u4e00\u6761\u4e3e\u62a5" appears 4 times in this file; the first occurrence is on line 193
+</violation>
+<violation beginline="269" endline="269" begincolumn="7" endcolumn="60" rule="GuardLogStatement" ruleset="Best Practices" package="com.campus.market.ui" class="AdminReportPanel" method="disableSeller" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/AdminReviewPanel.java">
+<violation beginline="24" endline="24" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="AdminReviewPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="26" endline="26" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="AdminReviewPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.AdminReviewPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="118" endline="125" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="AdminReviewPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/AppShell.java">
+<violation beginline="21" endline="21" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="23" endline="23" begincolumn="29" endcolumn="35" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field market has the same name as a method
+</violation>
+<violation beginline="23" endline="23" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.AppShell' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="24" endline="24" begincolumn="22" endcolumn="26" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" variable="user" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field user has the same name as a method
+</violation>
+<violation beginline="25" endline="25" begincolumn="27" endcolumn="32" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" variable="frame" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field frame has the same name as a method
+</violation>
+<violation beginline="28" endline="28" begincolumn="38" endcolumn="72" rule="UseConcurrentHashMap" ruleset="Multithreading" package="com.campus.market.ui" class="AppShell" variable="navButtons" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#useconcurrenthashmap" priority="3">
+If you run in Java5 or newer and have concurrent access, you should use the ConcurrentHashMap implementation
+</violation>
+<violation beginline="29" endline="29" begincolumn="42" endcolumn="78" rule="UseConcurrentHashMap" ruleset="Multithreading" package="com.campus.market.ui" class="AppShell" variable="refreshables" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_multithreading.html#useconcurrenthashmap" priority="3">
+If you run in Java5 or newer and have concurrent access, you should use the ConcurrentHashMap implementation
+</violation>
+<violation beginline="75" endline="75" begincolumn="50" endcolumn="65" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.ui" class="AppShell" method="header" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "notifications" appears 5 times in this file; the first occurrence is on line 75
+</violation>
+<violation beginline="159" endline="159" begincolumn="60" endcolumn="79" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="AppShell" method="show" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/BuyerMarketPanel.java">
+<violation beginline="31" endline="31" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="BuyerMarketPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="33" endline="33" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="BuyerMarketPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.BuyerMarketPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="151" endline="151" begincolumn="42" endcolumn="43" rule="AvoidLiteralsInIfCondition" ruleset="Error Prone" package="com.campus.market.ui" method="mouseClicked" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidliteralsinifcondition" priority="3">
+Avoid using literals such as 2 in if statements
+</violation>
+<violation beginline="228" endline="236" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="BuyerMarketPanel" method="loadPage" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="288" endline="288" begincolumn="13" endcolumn="81" rule="PreserveStackTrace" ruleset="Best Practices" package="com.campus.market.ui" class="BuyerMarketPanel" method="parsePrice" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'ex' on all code paths
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/BuyerReservationsPanel.java">
+<violation beginline="22" endline="22" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="BuyerReservationsPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="24" endline="24" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="BuyerReservationsPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.BuyerReservationsPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="110" endline="118" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="BuyerReservationsPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/GradientPanel.java">
+<violation beginline="11" endline="11" begincolumn="8" endcolumn="13" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="GradientPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="19" endline="19" begincolumn="5" endcolumn="21" rule="ConstructorCallsOverridableMethod" ruleset="Error Prone" package="com.campus.market.ui" class="GradientPanel" method="GradientPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#constructorcallsoverridablemethod" priority="1">
+Overridable method called during object construction: JComponent.setOpaque(boolean) 
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/LoginPanel.java">
+<violation beginline="23" endline="23" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="LoginPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="26" endline="26" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="LoginPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.LoginPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/MainFrame.java">
+<violation beginline="12" endline="12" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="MainFrame" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="18" endline="18" begincolumn="29" endcolumn="35" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="MainFrame" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field market has the same name as a method
+</violation>
+<violation beginline="18" endline="18" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="MainFrame" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.MainFrame' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="52" endline="52" begincolumn="15" endcolumn="19" rule="NullAssignment" ruleset="Error Prone" package="com.campus.market.ui" class="MainFrame" method="showLogin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nullassignment" priority="3">
+Assigning an Object to null is a code smell.  Consider refactoring.
+</violation>
+<violation beginline="54" endline="54" begincolumn="19" endcolumn="23" rule="NullAssignment" ruleset="Error Prone" package="com.campus.market.ui" class="MainFrame" method="showLogin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nullassignment" priority="3">
+Assigning an Object to null is a code smell.  Consider refactoring.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/NotificationPanel.java">
+<violation beginline="19" endline="19" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="NotificationPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="21" endline="21" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="NotificationPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.NotificationPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="98" endline="104" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="NotificationPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="140" endline="140" begincolumn="7" endcolumn="57" rule="GuardLogStatement" ruleset="Best Practices" package="com.campus.market.ui" class="NotificationPanel" method="markAll" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/ProductDetailDialog.java">
+<violation beginline="31" endline="31" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="ProductDetailDialog" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="33" endline="33" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="ProductDetailDialog" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.ProductDetailDialog' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="35" endline="35" begincolumn="25" endcolumn="32" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="ProductDetailDialog" variable="product" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'product' of serializable class 'com.campus.market.ui.ProductDetailDialog' is of non-serializable type 'com.campus.market.domain.Product'.
+</violation>
+<violation beginline="207" endline="207" begincolumn="10" endcolumn="21" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="ProductDetailDialog" method="reservationSection" variable="defaultDate" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+<violation beginline="251" endline="251" begincolumn="10" endcolumn="14" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="ProductDetailDialog" method="submitReservation" variable="date" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/ProductEditorDialog.java">
+<violation beginline="32" endline="32" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="ProductEditorDialog" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="34" endline="34" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="ProductEditorDialog" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.ProductEditorDialog' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="36" endline="36" begincolumn="25" endcolumn="32" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="ProductEditorDialog" variable="product" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'product' of serializable class 'com.campus.market.ui.ProductEditorDialog' is of non-serializable type 'com.campus.market.domain.Product'.
+</violation>
+<violation beginline="274" endline="274" begincolumn="13" endcolumn="85" rule="PreserveStackTrace" ruleset="Best Practices" package="com.campus.market.ui" class="ProductEditorDialog" method="draft" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'ex' on all code paths
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/Refreshable.java">
+<violation beginline="4" endline="4" begincolumn="8" endcolumn="17" rule="ImplicitFunctionalInterface" ruleset="Best Practices" package="com.campus.market.ui" class="Refreshable" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#implicitfunctionalinterface" priority="2">
+Annotate this interface with @FunctionalInterface or with @SuppressWarnings("PMD.ImplicitFunctionalInterface") to clarify your intent.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/RegisterPanel.java">
+<violation beginline="19" endline="19" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="RegisterPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="22" endline="22" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="RegisterPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.RegisterPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/SellerDashboardPanel.java">
+<violation beginline="21" endline="21" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="SellerDashboardPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="23" endline="23" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="SellerDashboardPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.SellerDashboardPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="117" endline="126" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="SellerDashboardPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="153" endline="153" begincolumn="26" endcolumn="36" rule="AvoidDuplicateLiterals" ruleset="Error Prone" package="com.campus.market.ui" class="SellerDashboardPanel" method="editSelected" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidduplicateliterals" priority="3">
+The String literal "\u8bf7\u5148\u9009\u62e9\u4e00\u4ef6\u5546\u54c1" appears 4 times in this file; the first occurrence is on line 153
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/SellerReservationsPanel.java">
+<violation beginline="22" endline="22" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="SellerReservationsPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="24" endline="24" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="SellerReservationsPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.SellerReservationsPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="114" endline="123" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="SellerReservationsPanel" method="refreshData" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/SellerStatsPanel.java">
+<violation beginline="28" endline="28" begincolumn="14" endcolumn="19" rule="MissingSerialVersionUID" ruleset="Error Prone" package="com.campus.market.ui" class="SellerStatsPanel" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#missingserialversionuid" priority="3">
+Classes implementing Serializable should set a serialVersionUID
+</violation>
+<violation beginline="30" endline="30" begincolumn="29" endcolumn="35" rule="NonSerializableClass" ruleset="Error Prone" package="com.campus.market.ui" class="SellerStatsPanel" variable="market" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#nonserializableclass" priority="3">
+The field 'market' of serializable class 'com.campus.market.ui.SellerStatsPanel' is of non-serializable type 'com.campus.market.Marketplace'.
+</violation>
+<violation beginline="145" endline="145" begincolumn="10" endcolumn="15" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="SellerStatsPanel" method="setSpinner" variable="value" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+<violation beginline="169" endline="171" begincolumn="13" endcolumn="14" rule="AvoidInstantiatingObjectsInLoops" ruleset="Performance" package="com.campus.market.ui" class="SellerStatsPanel" method="query" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_performance.html#avoidinstantiatingobjectsinloops" priority="3">
+Avoid instantiating new objects inside loops
+</violation>
+<violation beginline="178" endline="178" begincolumn="28" endcolumn="37" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="com.campus.market.ui" class="SellerStatsPanel" method="toDate" variable="date" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/Theme.java">
+<violation beginline="20" endline="20" begincolumn="29" endcolumn="33" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="Theme" variable="CARD" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field CARD has the same name as a method
+</violation>
+<violation beginline="22" endline="22" begincolumn="29" endcolumn="34" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="Theme" variable="MUTED" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field MUTED has the same name as a method
+</violation>
+</file>
+<file name="project/src/main/java/com/campus/market/ui/UiUtils.java">
+<violation beginline="27" endline="27" begincolumn="42" endcolumn="46" rule="AvoidFieldNameMatchingMethodName" ruleset="Error Prone" package="com.campus.market.ui" class="UiUtils" variable="DATE" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#avoidfieldnamematchingmethodname" priority="3">
+Field DATE has the same name as a method
+</violation>
+</file>
+</pmd>

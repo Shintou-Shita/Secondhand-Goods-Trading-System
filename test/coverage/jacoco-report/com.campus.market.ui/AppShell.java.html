@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppShell.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">AppShell.java</span></div><h1>AppShell.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Insets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+/** 登录后的工作区，按角色提供不同的侧边导航。 */
+public final class AppShell extends JPanel {
+
+  private final Marketplace market;
+  private final User user;
+  private final MainFrame frame;
+<span class="nc" id="L26">  private final CardLayout cards = new CardLayout();</span>
+<span class="nc" id="L27">  private final JPanel content = new JPanel(cards);</span>
+<span class="nc" id="L28">  private final Map&lt;String, JButton&gt; navButtons = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L29">  private final Map&lt;String, Refreshable&gt; refreshables = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L30">  private final JLabel unreadLabel = new JLabel();</span>
+<span class="nc" id="L31">  private final JPanel sidebar = new JPanel();</span>
+
+<span class="nc" id="L33">  public AppShell(Marketplace market, User user, MainFrame frame) {</span>
+<span class="nc" id="L34">    this.market = market;</span>
+<span class="nc" id="L35">    this.user = user;</span>
+<span class="nc" id="L36">    this.frame = frame;</span>
+<span class="nc" id="L37">    setLayout(new BorderLayout());</span>
+<span class="nc" id="L38">    setBackground(Theme.BG);</span>
+<span class="nc" id="L39">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L40">    JPanel body = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L41">    body.setBackground(Theme.BG);</span>
+<span class="nc" id="L42">    buildSidebar();</span>
+<span class="nc" id="L43">    body.add(sidebar, BorderLayout.WEST);</span>
+<span class="nc" id="L44">    content.setBackground(Theme.BG);</span>
+<span class="nc" id="L45">    body.add(content, BorderLayout.CENTER);</span>
+<span class="nc" id="L46">    add(body, BorderLayout.CENTER);</span>
+<span class="nc" id="L47">    buildRoleWorkspace();</span>
+<span class="nc" id="L48">    show(firstKey());</span>
+<span class="nc" id="L49">    refreshUnread();</span>
+<span class="nc" id="L50">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L53">    JPanel header = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L54">    header.setBackground(Color.WHITE);</span>
+<span class="nc" id="L55">    header.setBorder(</span>
+<span class="nc" id="L56">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L57">            BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),</span>
+<span class="nc" id="L58">            BorderFactory.createEmptyBorder(12, 24, 12, 24)));</span>
+
+<span class="nc" id="L60">    JPanel left = new JPanel();</span>
+<span class="nc" id="L61">    left.setOpaque(false);</span>
+<span class="nc" id="L62">    left.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 0));</span>
+<span class="nc" id="L63">    JLabel logo = new JLabel(&quot;拾光集市&quot;);</span>
+<span class="nc" id="L64">    logo.setFont(Theme.font(Font.BOLD, 22));</span>
+<span class="nc" id="L65">    logo.setForeground(Theme.TEAL_DARK);</span>
+<span class="nc" id="L66">    left.add(logo);</span>
+<span class="nc" id="L67">    JLabel tag = Theme.muted(&quot;校园二手 · &quot; + user.getRole().label() + &quot;工作台&quot;);</span>
+<span class="nc" id="L68">    left.add(tag);</span>
+<span class="nc" id="L69">    header.add(left, BorderLayout.WEST);</span>
+
+<span class="nc" id="L71">    JPanel right = new JPanel();</span>
+<span class="nc" id="L72">    right.setOpaque(false);</span>
+<span class="nc" id="L73">    right.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 12, 0));</span>
+<span class="nc" id="L74">    JButton notification = Theme.secondary(&quot;通知&quot;);</span>
+<span class="nc" id="L75">    notification.addActionListener(event -&gt; show(&quot;notifications&quot;));</span>
+<span class="nc" id="L76">    unreadLabel.setFont(Theme.font(Font.BOLD, 12));</span>
+<span class="nc" id="L77">    unreadLabel.setForeground(Theme.RED);</span>
+<span class="nc" id="L78">    JPanel notificationPanel = new JPanel();</span>
+<span class="nc" id="L79">    notificationPanel.setOpaque(false);</span>
+<span class="nc" id="L80">    notificationPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 8));</span>
+<span class="nc" id="L81">    notificationPanel.add(notification);</span>
+<span class="nc" id="L82">    notificationPanel.add(unreadLabel);</span>
+<span class="nc" id="L83">    right.add(notificationPanel);</span>
+
+<span class="nc" id="L85">    JLabel name = new JLabel(user.getUsername());</span>
+<span class="nc" id="L86">    name.setFont(Theme.font(Font.BOLD, 14));</span>
+<span class="nc" id="L87">    name.setForeground(Theme.INK);</span>
+<span class="nc" id="L88">    right.add(name);</span>
+<span class="nc" id="L89">    JButton logout = Theme.secondary(&quot;退出&quot;);</span>
+<span class="nc" id="L90">    logout.addActionListener(event -&gt; frame.logout());</span>
+<span class="nc" id="L91">    right.add(logout);</span>
+<span class="nc" id="L92">    header.add(right, BorderLayout.EAST);</span>
+<span class="nc" id="L93">    return header;</span>
+  }
+
+  private void buildSidebar() {
+<span class="nc" id="L97">    sidebar.setBackground(new Color(0xEAF3F1));</span>
+<span class="nc" id="L98">    sidebar.setPreferredSize(new Dimension(196, 0));</span>
+<span class="nc" id="L99">    sidebar.setLayout(new javax.swing.BoxLayout(sidebar, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L100">    sidebar.setBorder(BorderFactory.createEmptyBorder(22, 14, 22, 14));</span>
+<span class="nc" id="L101">    JLabel label = Theme.muted(&quot;功能导航&quot;);</span>
+<span class="nc" id="L102">    label.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L103">    label.setBorder(BorderFactory.createEmptyBorder(0, 8, 12, 0));</span>
+<span class="nc" id="L104">    sidebar.add(label);</span>
+<span class="nc" id="L105">  }</span>
+
+  private void buildRoleWorkspace() {
+<span class="nc bnc" id="L108" title="All 2 branches missed.">    if (user.getRole() == Role.BUYER) {</span>
+<span class="nc" id="L109">      addPage(&quot;market&quot;, &quot;商品大厅&quot;, new BuyerMarketPanel(market, user, this));</span>
+<span class="nc" id="L110">      addPage(&quot;reservations&quot;, &quot;我的预约&quot;, new BuyerReservationsPanel(market, user, this));</span>
+<span class="nc" id="L111">      addPage(&quot;notifications&quot;, &quot;站内通知&quot;, new NotificationPanel(market, user, this));</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">    } else if (user.getRole() == Role.SELLER) {</span>
+<span class="nc" id="L113">      addPage(&quot;products&quot;, &quot;我的商品&quot;, new SellerDashboardPanel(market, user, this));</span>
+<span class="nc" id="L114">      addPage(&quot;reservations&quot;, &quot;预约管理&quot;, new SellerReservationsPanel(market, user, this));</span>
+<span class="nc" id="L115">      addPage(&quot;stats&quot;, &quot;经营统计&quot;, new SellerStatsPanel(market, user, this));</span>
+<span class="nc" id="L116">      addPage(&quot;notifications&quot;, &quot;站内通知&quot;, new NotificationPanel(market, user, this));</span>
+    } else {
+<span class="nc" id="L118">      addPage(&quot;review&quot;, &quot;商品审核&quot;, new AdminReviewPanel(market, user, this));</span>
+<span class="nc" id="L119">      addPage(&quot;reports&quot;, &quot;举报处理&quot;, new AdminReportPanel(market, user, this));</span>
+<span class="nc" id="L120">      addPage(&quot;products&quot;, &quot;商品总览&quot;, new AdminProductsPanel(market, user, this));</span>
+<span class="nc" id="L121">      addPage(&quot;logs&quot;, &quot;操作日志&quot;, new AdminLogPanel(market, user, this));</span>
+<span class="nc" id="L122">      addPage(&quot;notifications&quot;, &quot;站内通知&quot;, new NotificationPanel(market, user, this));</span>
+    }
+<span class="nc" id="L124">  }</span>
+
+  private void addPage(String key, String title, JPanel panel) {
+<span class="nc" id="L127">    content.add(panel, key);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">    refreshables.put(key, panel instanceof Refreshable refreshable ? refreshable : () -&gt; {});</span>
+<span class="nc" id="L129">    JButton button = navButton(title);</span>
+<span class="nc" id="L130">    button.addActionListener(event -&gt; show(key));</span>
+<span class="nc" id="L131">    navButtons.put(key, button);</span>
+<span class="nc" id="L132">    sidebar.add(button);</span>
+<span class="nc" id="L133">    sidebar.add(javax.swing.Box.createVerticalStrut(6));</span>
+<span class="nc" id="L134">  }</span>
+
+  private JButton navButton(String title) {
+<span class="nc" id="L137">    JButton button = new JButton(title);</span>
+<span class="nc" id="L138">    button.setHorizontalAlignment(SwingConstants.LEFT);</span>
+<span class="nc" id="L139">    button.setFont(Theme.font(Font.PLAIN, 15));</span>
+<span class="nc" id="L140">    button.setForeground(Theme.INK);</span>
+<span class="nc" id="L141">    button.setBackground(new Color(0xEAF3F1));</span>
+<span class="nc" id="L142">    button.setBorderPainted(false);</span>
+<span class="nc" id="L143">    button.setFocusPainted(false);</span>
+<span class="nc" id="L144">    button.setOpaque(true);</span>
+<span class="nc" id="L145">    button.setMargin(new Insets(10, 12, 10, 12));</span>
+<span class="nc" id="L146">    button.setMaximumSize(new Dimension(168, 42));</span>
+<span class="nc" id="L147">    button.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L148">    button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L149">    return button;</span>
+  }
+
+  public void show(String key) {
+<span class="nc bnc" id="L153" title="All 2 branches missed.">    if (!refreshables.containsKey(key)) {</span>
+<span class="nc" id="L154">      return;</span>
+    }
+<span class="nc" id="L156">    cards.show(content, key);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">    for (Map.Entry&lt;String, JButton&gt; entry : navButtons.entrySet()) {</span>
+<span class="nc" id="L158">      boolean active = entry.getKey().equals(key);</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">      entry.getValue().setBackground(active ? Theme.TEAL : new Color(0xEAF3F1));</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">      entry.getValue().setForeground(active ? Color.WHITE : Theme.INK);</span>
+<span class="nc" id="L161">    }</span>
+<span class="nc" id="L162">    refreshables.get(key).refreshData();</span>
+<span class="nc" id="L163">    refreshUnread();</span>
+<span class="nc" id="L164">  }</span>
+
+  /** 更新顶栏未读数；通知面板自身在切换或标记已读时刷新。 */
+  public void refreshUnread() {
+<span class="nc" id="L168">    int unread = market.notifications().unreadCount(user.getUserId());</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">    unreadLabel.setText(unread &gt; 0 ? String.valueOf(unread) : &quot;&quot;);</span>
+<span class="nc" id="L170">  }</span>
+
+  public Marketplace market() {
+<span class="nc" id="L173">    return market;</span>
+  }
+
+  public User user() {
+<span class="nc" id="L177">    return user;</span>
+  }
+
+  public MainFrame frame() {
+<span class="nc" id="L181">    return frame;</span>
+  }
+
+  private String firstKey() {
+<span class="nc" id="L185">    return navButtons.keySet().stream().findFirst().orElse(&quot;notifications&quot;);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

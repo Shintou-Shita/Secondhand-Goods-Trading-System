@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">MainFrame.java</span></div><h1>MainFrame.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.User;
+import java.awt.CardLayout;
+import java.awt.Dimension;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+
+/** 主窗口。登录、注册和登录后的工作区通过 CardLayout 切换。 */
+public final class MainFrame extends JFrame {
+
+  private static final String CARD_LOGIN = &quot;login&quot;;
+  private static final String CARD_REGISTER = &quot;register&quot;;
+  private static final String CARD_HOME = &quot;home&quot;;
+
+  private final Marketplace market;
+<span class="nc" id="L19">  private final CardLayout cards = new CardLayout();</span>
+<span class="nc" id="L20">  private final JPanel root = new JPanel(cards);</span>
+  private final LoginPanel loginPanel;
+  private final RegisterPanel registerPanel;
+  private AppShell shell;
+  private User currentUser;
+
+  public MainFrame(Marketplace market) {
+<span class="nc" id="L27">    super(&quot;拾光集市 · 校园二手交易平台&quot;);</span>
+<span class="nc" id="L28">    this.market = market;</span>
+<span class="nc" id="L29">    this.loginPanel = new LoginPanel(this, market);</span>
+<span class="nc" id="L30">    this.registerPanel = new RegisterPanel(this, market);</span>
+<span class="nc" id="L31">    root.add(loginPanel, CARD_LOGIN);</span>
+<span class="nc" id="L32">    root.add(registerPanel, CARD_REGISTER);</span>
+<span class="nc" id="L33">    setContentPane(root);</span>
+<span class="nc" id="L34">    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+<span class="nc" id="L35">    setSize(1240, 820);</span>
+<span class="nc" id="L36">    setMinimumSize(new Dimension(1080, 720));</span>
+<span class="nc" id="L37">    setLocationRelativeTo(null);</span>
+<span class="nc" id="L38">    addWindowListener(</span>
+<span class="nc" id="L39">        new java.awt.event.WindowAdapter() {</span>
+          @Override
+          public void windowClosing(java.awt.event.WindowEvent event) {
+<span class="nc" id="L42">            market.close();</span>
+<span class="nc" id="L43">          }</span>
+        });
+<span class="nc" id="L45">    Timer sessionTimer = new Timer(30_000, event -&gt; checkSession());</span>
+<span class="nc" id="L46">    sessionTimer.start();</span>
+<span class="nc" id="L47">  }</span>
+
+  public void showLogin() {
+<span class="nc bnc" id="L50" title="All 2 branches missed.">    if (shell != null) {</span>
+<span class="nc" id="L51">      root.remove(shell);</span>
+<span class="nc" id="L52">      shell = null;</span>
+    }
+<span class="nc" id="L54">    currentUser = null;</span>
+<span class="nc" id="L55">    loginPanel.reset();</span>
+<span class="nc" id="L56">    cards.show(root, CARD_LOGIN);</span>
+<span class="nc" id="L57">    setTitle(&quot;拾光集市 · 校园二手交易平台&quot;);</span>
+<span class="nc" id="L58">  }</span>
+
+  public void showRegister() {
+<span class="nc" id="L61">    cards.show(root, CARD_REGISTER);</span>
+<span class="nc" id="L62">  }</span>
+
+  public void showHome(User user) {
+<span class="nc" id="L65">    currentUser = user;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">    if (shell != null) {</span>
+<span class="nc" id="L67">      root.remove(shell);</span>
+    }
+<span class="nc" id="L69">    shell = new AppShell(market, user, this);</span>
+<span class="nc" id="L70">    root.add(shell, CARD_HOME);</span>
+<span class="nc" id="L71">    cards.show(root, CARD_HOME);</span>
+<span class="nc" id="L72">    setTitle(&quot;拾光集市 · &quot; + user.getUsername() + &quot;（&quot; + user.getRole().label() + &quot;）&quot;);</span>
+<span class="nc" id="L73">    revalidate();</span>
+<span class="nc" id="L74">    repaint();</span>
+<span class="nc" id="L75">  }</span>
+
+  public void logout() {
+<span class="nc bnc" id="L78" title="All 2 branches missed.">    if (UiUtils.confirm(this, &quot;确定退出当前账号吗？&quot;)) {</span>
+<span class="nc" id="L79">      market.logout();</span>
+<span class="nc" id="L80">      showLogin();</span>
+    }
+<span class="nc" id="L82">  }</span>
+
+  public Marketplace market() {
+<span class="nc" id="L85">    return market;</span>
+  }
+
+  private void checkSession() {
+<span class="nc bnc" id="L89" title="All 6 branches missed.">    if (shell != null &amp;&amp; currentUser != null &amp;&amp; market.isSessionExpired()) {</span>
+<span class="nc" id="L90">      UiUtils.info(this, &quot;会话已超过 30 分钟无操作，请重新登录&quot;);</span>
+<span class="nc" id="L91">      market.logout();</span>
+<span class="nc" id="L92">      showLogin();</span>
+    }
+<span class="nc" id="L94">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

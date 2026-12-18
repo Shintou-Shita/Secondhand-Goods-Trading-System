@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReviewTask.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">ReviewTask.java</span></div><h1>ReviewTask.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+import java.time.LocalDateTime;
+
+/** 商品审核任务。一个商品同一时间只保留一个待审核任务。 */
+public class ReviewTask {
+
+  private long taskId;
+  private long productId;
+<span class="fc" id="L10">  private ReviewStatus status = ReviewStatus.PENDING;</span>
+  private String rejectReason;
+  private Long reviewerId;
+  private LocalDateTime createdAt;
+  private LocalDateTime reviewedAt;
+
+<span class="fc" id="L16">  public ReviewTask() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L18">  }</span>
+
+  public long getTaskId() {
+<span class="fc" id="L21">    return taskId;</span>
+  }
+
+  public void setTaskId(long taskId) {
+<span class="fc" id="L25">    this.taskId = taskId;</span>
+<span class="fc" id="L26">  }</span>
+
+  public long getProductId() {
+<span class="fc" id="L29">    return productId;</span>
+  }
+
+  public void setProductId(long productId) {
+<span class="fc" id="L33">    this.productId = productId;</span>
+<span class="fc" id="L34">  }</span>
+
+  public ReviewStatus getStatus() {
+<span class="fc" id="L37">    return status;</span>
+  }
+
+  public void setStatus(ReviewStatus status) {
+<span class="fc" id="L41">    this.status = status;</span>
+<span class="fc" id="L42">  }</span>
+
+  public String getRejectReason() {
+<span class="nc" id="L45">    return rejectReason;</span>
+  }
+
+  public void setRejectReason(String rejectReason) {
+<span class="fc" id="L49">    this.rejectReason = rejectReason;</span>
+<span class="fc" id="L50">  }</span>
+
+  public Long getReviewerId() {
+<span class="nc" id="L53">    return reviewerId;</span>
+  }
+
+  public void setReviewerId(Long reviewerId) {
+<span class="fc" id="L57">    this.reviewerId = reviewerId;</span>
+<span class="fc" id="L58">  }</span>
+
+  public LocalDateTime getCreatedAt() {
+<span class="nc" id="L61">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L65">    this.createdAt = createdAt;</span>
+<span class="fc" id="L66">  }</span>
+
+  public LocalDateTime getReviewedAt() {
+<span class="nc" id="L69">    return reviewedAt;</span>
+  }
+
+  public void setReviewedAt(LocalDateTime reviewedAt) {
+<span class="fc" id="L73">    this.reviewedAt = reviewedAt;</span>
+<span class="fc" id="L74">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

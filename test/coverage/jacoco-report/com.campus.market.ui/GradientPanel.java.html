@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GradientPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">GradientPanel.java</span></div><h1>GradientPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import java.awt.Color;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import javax.swing.JPanel;
+
+/** 渐变背景面板，用于登录页品牌区。 */
+public class GradientPanel extends JPanel {
+
+  private final Color start;
+  private final Color end;
+
+<span class="nc" id="L16">  public GradientPanel(Color start, Color end) {</span>
+<span class="nc" id="L17">    this.start = start;</span>
+<span class="nc" id="L18">    this.end = end;</span>
+<span class="nc" id="L19">    setOpaque(false);</span>
+<span class="nc" id="L20">  }</span>
+
+  @Override
+  protected void paintComponent(Graphics graphics) {
+<span class="nc" id="L24">    Graphics2D g2 = (Graphics2D) graphics.create();</span>
+<span class="nc" id="L25">    g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);</span>
+<span class="nc" id="L26">    g2.setPaint(new GradientPaint(0, 0, start, getWidth(), getHeight(), end));</span>
+<span class="nc" id="L27">    g2.fillRect(0, 0, getWidth(), getHeight());</span>
+<span class="nc" id="L28">    g2.dispose();</span>
+<span class="nc" id="L29">    super.paintComponent(graphics);</span>
+<span class="nc" id="L30">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

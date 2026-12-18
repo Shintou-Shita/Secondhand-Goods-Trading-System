@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminLogPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">AdminLogPanel.java</span></div><h1>AdminLogPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.OperationLog;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.LogQuery;
+import com.campus.market.domain.value.PageResult;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
+import javax.swing.table.DefaultTableModel;
+
+/** 管理员操作日志查询。日志只读，不提供修改和删除入口。 */
+public final class AdminLogPanel extends JPanel implements Refreshable {
+
+  private final Marketplace market;
+  private final User admin;
+<span class="nc" id="L32">  private final JSpinner fromSpinner = new JSpinner();</span>
+<span class="nc" id="L33">  private final JSpinner toSpinner = new JSpinner();</span>
+<span class="nc" id="L34">  private final JTextField operatorField = Theme.textField(10);</span>
+<span class="nc" id="L35">  private final JTextField actionField = Theme.textField(12);</span>
+<span class="nc" id="L36">  private final JComboBox&lt;String&gt; objectBox =</span>
+      new JComboBox&lt;&gt;(
+          new String[] {&quot;全部对象&quot;, &quot;USER&quot;, &quot;PRODUCT&quot;, &quot;RESERVATION&quot;, &quot;REPORT&quot;, &quot;CATEGORY&quot;});
+<span class="nc" id="L39">  private final DefaultTableModel model =</span>
+<span class="nc" id="L40">      new DefaultTableModel(new Object[] {&quot;时间&quot;, &quot;操作人&quot;, &quot;角色&quot;, &quot;对象&quot;, &quot;对象ID&quot;, &quot;动作&quot;, &quot;结果&quot;, &quot;详情&quot;}, 0) {</span>
+        @Override
+        public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L43">          return false;</span>
+        }
+      };
+<span class="nc" id="L46">  private final JTable table = new JTable(model);</span>
+<span class="nc" id="L47">  private final JLabel pageLabel = Theme.muted(&quot;第 0 / 0 页&quot;);</span>
+<span class="nc" id="L48">  private int currentPage = 1;</span>
+  private int totalPages;
+
+<span class="nc" id="L51">  public AdminLogPanel(Marketplace market, User admin, AppShell shell) {</span>
+<span class="nc" id="L52">    this.market = market;</span>
+<span class="nc" id="L53">    this.admin = admin;</span>
+<span class="nc" id="L54">    setLayout(new BorderLayout(0, 12));</span>
+<span class="nc" id="L55">    setBackground(Theme.BG);</span>
+<span class="nc" id="L56">    setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));</span>
+<span class="nc" id="L57">    add(filters(), BorderLayout.NORTH);</span>
+<span class="nc" id="L58">    add(tablePanel(), BorderLayout.CENTER);</span>
+<span class="nc" id="L59">    initDates();</span>
+<span class="nc" id="L60">    query(1);</span>
+<span class="nc" id="L61">  }</span>
+
+  private JPanel filters() {
+<span class="nc" id="L64">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L65">    panel.setLayout(new javax.swing.BoxLayout(panel, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L66">    JPanel rowOne = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 3));</span>
+<span class="nc" id="L67">    rowOne.setOpaque(false);</span>
+<span class="nc" id="L68">    JLabel title = Theme.title(&quot;操作日志&quot;, 20);</span>
+<span class="nc" id="L69">    rowOne.add(title);</span>
+<span class="nc" id="L70">    rowOne.add(Theme.muted(&quot;只追加、不可修改或删除；关键操作与业务状态同事务记录。&quot;));</span>
+<span class="nc" id="L71">    panel.add(rowOne);</span>
+
+<span class="nc" id="L73">    JPanel rowTwo = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 3));</span>
+<span class="nc" id="L74">    rowTwo.setOpaque(false);</span>
+<span class="nc" id="L75">    rowTwo.add(Theme.muted(&quot;开始&quot;));</span>
+<span class="nc" id="L76">    rowTwo.add(fromSpinner);</span>
+<span class="nc" id="L77">    rowTwo.add(Theme.muted(&quot;结束&quot;));</span>
+<span class="nc" id="L78">    rowTwo.add(toSpinner);</span>
+<span class="nc" id="L79">    rowTwo.add(Theme.muted(&quot;操作人&quot;));</span>
+<span class="nc" id="L80">    operatorField.setPreferredSize(new Dimension(120, 32));</span>
+<span class="nc" id="L81">    rowTwo.add(operatorField);</span>
+<span class="nc" id="L82">    rowTwo.add(Theme.muted(&quot;对象&quot;));</span>
+<span class="nc" id="L83">    objectBox.setPreferredSize(new Dimension(120, 32));</span>
+<span class="nc" id="L84">    rowTwo.add(objectBox);</span>
+<span class="nc" id="L85">    rowTwo.add(Theme.muted(&quot;动作&quot;));</span>
+<span class="nc" id="L86">    actionField.setPreferredSize(new Dimension(130, 32));</span>
+<span class="nc" id="L87">    rowTwo.add(actionField);</span>
+<span class="nc" id="L88">    JButton query = Theme.primary(&quot;查询&quot;);</span>
+<span class="nc" id="L89">    query.addActionListener(event -&gt; query(1));</span>
+<span class="nc" id="L90">    rowTwo.add(query);</span>
+<span class="nc" id="L91">    JButton reset = Theme.secondary(&quot;重置&quot;);</span>
+<span class="nc" id="L92">    reset.addActionListener(event -&gt; resetFilters());</span>
+<span class="nc" id="L93">    rowTwo.add(reset);</span>
+<span class="nc" id="L94">    panel.add(rowTwo);</span>
+<span class="nc" id="L95">    return panel;</span>
+  }
+
+  private JPanel tablePanel() {
+<span class="nc" id="L99">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L100">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L101">    Theme.styleTable(table);</span>
+<span class="nc" id="L102">    UiUtils.setColumnWidths(table, 145, 100, 75, 95, 65, 165, 80, 380);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">    UiUtils.colorColumn(table, 6, value -&gt; &quot;SUCCESS&quot;.equals(value) ? Theme.TEAL : Theme.RED);</span>
+<span class="nc" id="L104">    JScrollPane scrollPane = new JScrollPane(table);</span>
+<span class="nc" id="L105">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L106">    panel.add(scrollPane, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L108">    JPanel pager = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));</span>
+<span class="nc" id="L109">    pager.setOpaque(false);</span>
+<span class="nc" id="L110">    JButton previous = Theme.secondary(&quot;上一页&quot;);</span>
+<span class="nc" id="L111">    previous.addActionListener(event -&gt; query(currentPage - 1));</span>
+<span class="nc" id="L112">    JButton next = Theme.secondary(&quot;下一页&quot;);</span>
+<span class="nc" id="L113">    next.addActionListener(event -&gt; query(currentPage + 1));</span>
+<span class="nc" id="L114">    pager.add(pageLabel);</span>
+<span class="nc" id="L115">    pager.add(previous);</span>
+<span class="nc" id="L116">    pager.add(next);</span>
+<span class="nc" id="L117">    panel.add(pager, BorderLayout.SOUTH);</span>
+<span class="nc" id="L118">    return panel;</span>
+  }
+
+  private void initDates() {
+<span class="nc" id="L122">    LocalDate today = LocalDate.now();</span>
+<span class="nc" id="L123">    setSpinner(fromSpinner, today.minusDays(30));</span>
+<span class="nc" id="L124">    setSpinner(toSpinner, today);</span>
+<span class="nc" id="L125">  }</span>
+
+  private void setSpinner(JSpinner spinner, LocalDate date) {
+<span class="nc" id="L128">    Date value = Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());</span>
+<span class="nc" id="L129">    spinner.setModel(new SpinnerDateModel(value, null, null, java.util.Calendar.DAY_OF_MONTH));</span>
+<span class="nc" id="L130">    spinner.setEditor(new JSpinner.DateEditor(spinner, &quot;yyyy-MM-dd&quot;));</span>
+<span class="nc" id="L131">    spinner.setPreferredSize(new Dimension(115, 32));</span>
+<span class="nc" id="L132">  }</span>
+
+  private void resetFilters() {
+<span class="nc" id="L135">    LocalDate today = LocalDate.now();</span>
+<span class="nc" id="L136">    setSpinner(fromSpinner, today.minusDays(30));</span>
+<span class="nc" id="L137">    setSpinner(toSpinner, today);</span>
+<span class="nc" id="L138">    operatorField.setText(&quot;&quot;);</span>
+<span class="nc" id="L139">    actionField.setText(&quot;&quot;);</span>
+<span class="nc" id="L140">    objectBox.setSelectedIndex(0);</span>
+<span class="nc" id="L141">    query(1);</span>
+<span class="nc" id="L142">  }</span>
+
+  private void query(int page) {
+    try {
+<span class="nc" id="L146">      LocalDateTime from = toDate((Date) fromSpinner.getValue()).atStartOfDay();</span>
+<span class="nc" id="L147">      LocalDateTime to = toDate((Date) toSpinner.getValue()).atTime(23, 59, 59, 999_000_000);</span>
+      String objectType =
+<span class="nc bnc" id="L149" title="All 2 branches missed.">          objectBox.getSelectedIndex() &lt;= 0 ? &quot;&quot; : (String) objectBox.getSelectedItem();</span>
+<span class="nc" id="L150">      LogQuery logQuery =</span>
+          new LogQuery(
+              from,
+              to,
+<span class="nc" id="L154">              operatorField.getText(),</span>
+              objectType,
+<span class="nc" id="L156">              actionField.getText(),</span>
+<span class="nc" id="L157">              Math.max(1, page),</span>
+              50);
+<span class="nc" id="L159">      PageResult&lt;OperationLog&gt; result = market.audit().query(admin.getUserId(), logQuery);</span>
+<span class="nc bnc" id="L160" title="All 6 branches missed.">      if (result.items().isEmpty() &amp;&amp; result.total() &gt; 0 &amp;&amp; page &gt; result.totalPages()) {</span>
+<span class="nc" id="L161">        query(result.totalPages());</span>
+<span class="nc" id="L162">        return;</span>
+      }
+<span class="nc" id="L164">      currentPage = result.page();</span>
+<span class="nc" id="L165">      totalPages = result.totalPages();</span>
+<span class="nc" id="L166">      model.setRowCount(0);</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">      for (OperationLog log : result.items()) {</span>
+<span class="nc" id="L168">        model.addRow(</span>
+            new Object[] {
+<span class="nc" id="L170">              UiUtils.dateTime(log.getCreatedAt()),</span>
+<span class="nc" id="L171">              log.getOperatorName(),</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">              log.getRole() == null ? &quot;系统&quot; : log.getRole().label(),</span>
+<span class="nc" id="L173">              log.getObjectType(),</span>
+<span class="nc" id="L174">              log.getObjectId(),</span>
+<span class="nc" id="L175">              log.getAction(),</span>
+<span class="nc" id="L176">              log.getResult(),</span>
+<span class="nc" id="L177">              UiUtils.truncated(log.getDetail(), 60)</span>
+            });
+<span class="nc" id="L179">      }</span>
+<span class="nc" id="L180">      pageLabel.setText(</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">          result.total() == 0</span>
+<span class="nc" id="L182">              ? &quot;暂无日志&quot;</span>
+<span class="nc" id="L183">              : &quot;第 &quot; + currentPage + &quot; / &quot; + totalPages + &quot; 页，共 &quot; + result.total() + &quot; 条&quot;);</span>
+<span class="nc bnc" id="L184" title="All 2 branches missed.">      if (!result.items().isEmpty()) {</span>
+<span class="nc" id="L185">        table.setRowSelectionInterval(0, 0);</span>
+      }
+<span class="nc" id="L187">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L188">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L189">    }</span>
+<span class="nc" id="L190">  }</span>
+
+  private LocalDate toDate(Date date) {
+<span class="nc" id="L193">    return LocalDate.ofInstant(date.toInstant(), ZoneId.systemDefault());</span>
+  }
+
+  @Override
+  public void refreshData() {
+<span class="nc bnc" id="L198" title="All 2 branches missed.">    query(currentPage == 0 ? 1 : currentPage);</span>
+<span class="nc" id="L199">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PageResult.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain.value</a> &gt; <span class="el_source">PageResult.java</span></div><h1>PageResult.java</h1><pre class="source lang-java linenums">package com.campus.market.domain.value;
+
+import java.util.List;
+
+/** 分页结果。 */
+public record PageResult&lt;T&gt;(List&lt;T&gt; items, int total, int page, int pageSize) {
+
+<span class="fc" id="L8">  public PageResult {</span>
+<span class="fc" id="L9">    items = List.copyOf(items);</span>
+<span class="fc" id="L10">  }</span>
+
+  public int totalPages() {
+<span class="nc bnc" id="L13" title="All 2 branches missed.">    if (total == 0) {</span>
+<span class="nc" id="L14">      return 0;</span>
+    }
+<span class="nc" id="L16">    return (total + pageSize - 1) / pageSize;</span>
+  }
+
+  public boolean hasPrevious() {
+<span class="nc bnc" id="L20" title="All 2 branches missed.">    return page &gt; 1;</span>
+  }
+
+  public boolean hasNext() {
+<span class="nc bnc" id="L24" title="All 2 branches missed.">    return page &lt; totalPages();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductDetailDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">ProductDetailDialog.java</span></div><h1>ProductDetailDialog.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTextArea;
+import javax.swing.SpinnerDateModel;
+
+/** 商品详情与预约对话框。 */
+public final class ProductDetailDialog extends JDialog {
+
+  private final Marketplace market;
+  private final User user;
+  private final Product product;
+<span class="nc" id="L36">  private final JSpinner expectedSpinner = new JSpinner();</span>
+<span class="nc" id="L37">  private final JTextArea noteArea = new JTextArea(3, 28);</span>
+
+  public ProductDetailDialog(Window owner, Marketplace market, User user, Product product) {
+<span class="nc" id="L40">    super(owner, &quot;商品详情&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="nc" id="L41">    this.market = market;</span>
+<span class="nc" id="L42">    this.user = user;</span>
+<span class="nc" id="L43">    this.product = product;</span>
+<span class="nc" id="L44">    setSize(780, 700);</span>
+<span class="nc" id="L45">    setLocationRelativeTo(owner);</span>
+<span class="nc" id="L46">    setLayout(new BorderLayout());</span>
+<span class="nc" id="L47">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L48">    add(body(), BorderLayout.CENTER);</span>
+<span class="nc" id="L49">    add(actions(), BorderLayout.SOUTH);</span>
+<span class="nc" id="L50">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L53">    GradientPanel panel = new GradientPanel(new Color(0x0B5D57), new Color(0x14A394));</span>
+<span class="nc" id="L54">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L55">    panel.setBorder(BorderFactory.createEmptyBorder(22, 28, 22, 28));</span>
+<span class="nc" id="L56">    JPanel left = new JPanel();</span>
+<span class="nc" id="L57">    left.setOpaque(false);</span>
+<span class="nc" id="L58">    left.setLayout(new javax.swing.BoxLayout(left, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L59">    JLabel title = new JLabel(product.getTitle());</span>
+<span class="nc" id="L60">    title.setFont(Theme.font(Font.BOLD, 23));</span>
+<span class="nc" id="L61">    title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L62">    title.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L63">    left.add(title);</span>
+<span class="nc" id="L64">    left.add(javax.swing.Box.createVerticalStrut(6));</span>
+<span class="nc" id="L65">    JLabel meta =</span>
+        new JLabel(
+<span class="nc" id="L67">            market.catalog().categoryName(product.getCategoryId())</span>
+                + &quot; · &quot;
+<span class="nc" id="L69">                + product.getCondition().label()</span>
+                + &quot; · &quot;
+<span class="nc" id="L71">                + product.getCampus());</span>
+<span class="nc" id="L72">    meta.setFont(Theme.font(Font.PLAIN, 13));</span>
+<span class="nc" id="L73">    meta.setForeground(new Color(0xD8F5EF));</span>
+<span class="nc" id="L74">    meta.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L75">    left.add(meta);</span>
+<span class="nc" id="L76">    panel.add(left, BorderLayout.WEST);</span>
+
+<span class="nc" id="L78">    JPanel right = new JPanel();</span>
+<span class="nc" id="L79">    right.setOpaque(false);</span>
+<span class="nc" id="L80">    right.setLayout(new javax.swing.BoxLayout(right, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L81">    JLabel price = new JLabel(Theme.money(product.getPrice()));</span>
+<span class="nc" id="L82">    price.setFont(Theme.font(Font.BOLD, 30));</span>
+<span class="nc" id="L83">    price.setForeground(Color.WHITE);</span>
+<span class="nc" id="L84">    price.setAlignmentX(RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L85">    right.add(price);</span>
+<span class="nc" id="L86">    JLabel status = new JLabel(product.getStatus().label());</span>
+<span class="nc" id="L87">    status.setFont(Theme.font(Font.BOLD, 13));</span>
+<span class="nc" id="L88">    status.setForeground(new Color(0xFFE3B0));</span>
+<span class="nc" id="L89">    status.setAlignmentX(RIGHT_ALIGNMENT);</span>
+<span class="nc" id="L90">    right.add(status);</span>
+<span class="nc" id="L91">    panel.add(right, BorderLayout.EAST);</span>
+<span class="nc" id="L92">    return panel;</span>
+  }
+
+  private JScrollPane body() {
+<span class="nc" id="L96">    JPanel card = Theme.card();</span>
+<span class="nc" id="L97">    card.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L98">    GridBagConstraints constraints = new GridBagConstraints();</span>
+<span class="nc" id="L99">    constraints.gridx = 0;</span>
+<span class="nc" id="L100">    constraints.gridy = 0;</span>
+<span class="nc" id="L101">    constraints.anchor = GridBagConstraints.NORTHWEST;</span>
+<span class="nc" id="L102">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L103">    constraints.weightx = 1;</span>
+
+<span class="nc" id="L105">    constraints.insets = new Insets(0, 0, 8, 0);</span>
+<span class="nc" id="L106">    card.add(sectionTitle(&quot;商品信息&quot;), constraints);</span>
+
+<span class="nc" id="L108">    constraints.gridy++;</span>
+<span class="nc" id="L109">    constraints.insets = new Insets(0, 0, 14, 0);</span>
+<span class="nc" id="L110">    String seller = market.usernameOf(product.getSellerId());</span>
+<span class="nc" id="L111">    JLabel info =</span>
+        new JLabel(
+            &quot;卖家：&quot;
+                + seller
+                + &quot;    商品编号：&quot;
+<span class="nc" id="L116">                + product.getProductId()</span>
+                + &quot;    版本：v&quot;
+<span class="nc" id="L118">                + product.getVersion());</span>
+<span class="nc" id="L119">    info.setForeground(Theme.MUTED);</span>
+<span class="nc" id="L120">    card.add(info, constraints);</span>
+
+<span class="nc" id="L122">    constraints.gridy++;</span>
+<span class="nc" id="L123">    constraints.insets = new Insets(0, 0, 6, 0);</span>
+<span class="nc" id="L124">    card.add(sectionTitle(&quot;商品描述&quot;), constraints);</span>
+<span class="nc" id="L125">    constraints.gridy++;</span>
+<span class="nc" id="L126">    constraints.weighty = 1;</span>
+<span class="nc" id="L127">    constraints.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L128">    constraints.insets = new Insets(0, 0, 14, 0);</span>
+<span class="nc" id="L129">    JTextArea description = UiUtils.readOnlyArea(product.getDescription(), 8);</span>
+<span class="nc" id="L130">    card.add(new JScrollPane(description), constraints);</span>
+
+<span class="nc" id="L132">    constraints.gridy++;</span>
+<span class="nc" id="L133">    constraints.weighty = 0;</span>
+<span class="nc" id="L134">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L135">    constraints.insets = new Insets(0, 0, 6, 0);</span>
+<span class="nc" id="L136">    card.add(sectionTitle(&quot;商品图片（&quot; + product.getImages().size() + &quot; 张）&quot;), constraints);</span>
+<span class="nc" id="L137">    constraints.gridy++;</span>
+<span class="nc" id="L138">    StringBuilder images = new StringBuilder();</span>
+<span class="nc" id="L139">    product</span>
+<span class="nc" id="L140">        .getImages()</span>
+<span class="nc" id="L141">        .forEach(</span>
+            image -&gt;
+<span class="nc" id="L143">                images</span>
+<span class="nc" id="L144">                    .append(image.getSortOrder() + 1)</span>
+<span class="nc" id="L145">                    .append(&quot;. &quot;)</span>
+<span class="nc" id="L146">                    .append(image.getUrl())</span>
+<span class="nc" id="L147">                    .append('\n'));</span>
+<span class="nc" id="L148">    constraints.insets = new Insets(0, 0, 14, 0);</span>
+<span class="nc" id="L149">    card.add(UiUtils.readOnlyArea(images.toString(), 3), constraints);</span>
+
+<span class="nc" id="L151">    constraints.gridy++;</span>
+<span class="nc" id="L152">    constraints.insets = new Insets(0, 0, 8, 0);</span>
+<span class="nc" id="L153">    card.add(reservationSection(), constraints);</span>
+<span class="nc" id="L154">    JScrollPane scrollPane = new JScrollPane(card);</span>
+<span class="nc" id="L155">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L156">    scrollPane.getViewport().setBackground(Theme.BG);</span>
+<span class="nc" id="L157">    scrollPane.getVerticalScrollBar().setUnitIncrement(16);</span>
+<span class="nc" id="L158">    return scrollPane;</span>
+  }
+
+  private JPanel reservationSection() {
+<span class="nc" id="L162">    JPanel panel = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L163">    panel.setOpaque(false);</span>
+<span class="nc" id="L164">    GridBagConstraints constraints = new GridBagConstraints();</span>
+<span class="nc" id="L165">    constraints.gridx = 0;</span>
+<span class="nc" id="L166">    constraints.gridy = 0;</span>
+<span class="nc" id="L167">    constraints.gridwidth = 3;</span>
+<span class="nc" id="L168">    constraints.anchor = GridBagConstraints.WEST;</span>
+<span class="nc" id="L169">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L170">    constraints.insets = new Insets(4, 0, 6, 0);</span>
+<span class="nc" id="L171">    panel.add(sectionTitle(&quot;发起预约&quot;), constraints);</span>
+
+<span class="nc" id="L173">    constraints.gridwidth = 3;</span>
+<span class="nc" id="L174">    constraints.gridy++;</span>
+<span class="nc" id="L175">    JLabel hint = Theme.muted(&quot;期望交易时间需在当前时间之后 30 天内；提交后卖家有 24 小时确认。&quot;);</span>
+<span class="nc" id="L176">    panel.add(hint, constraints);</span>
+
+<span class="nc" id="L178">    boolean canReserve =</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        user.getRole() == Role.BUYER</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">            &amp;&amp; product.getStatus() == ProductStatus.PUBLISHED</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            &amp;&amp; product.getSellerId() != user.getUserId();</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">    if (!canReserve) {</span>
+<span class="nc" id="L183">      constraints.gridy++;</span>
+<span class="nc" id="L184">      constraints.insets = new Insets(6, 0, 0, 0);</span>
+      String message;
+<span class="nc bnc" id="L186" title="All 2 branches missed.">      if (user.getRole() != Role.BUYER) {</span>
+<span class="nc" id="L187">        message = &quot;当前账号为&quot; + user.getRole().label() + &quot;，不能在买家端发起预约。&quot;;</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">      } else if (product.getSellerId() == user.getUserId()) {</span>
+<span class="nc" id="L189">        message = &quot;这是你发布的商品，不能预约自己的商品。&quot;;</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">      } else if (product.getStatus() == ProductStatus.RESERVED) {</span>
+<span class="nc" id="L191">        message = &quot;该商品已被预约，暂不可发起新的预约。&quot;;</span>
+      } else {
+<span class="nc" id="L193">        message = &quot;该商品当前状态为“&quot; + product.getStatus().label() + &quot;”，暂不可预约。&quot;;</span>
+      }
+<span class="nc" id="L195">      JLabel note = new JLabel(message);</span>
+<span class="nc" id="L196">      note.setForeground(Theme.AMBER);</span>
+<span class="nc" id="L197">      panel.add(note, constraints);</span>
+<span class="nc" id="L198">      return panel;</span>
+    }
+
+<span class="nc" id="L201">    constraints.gridwidth = 1;</span>
+<span class="nc" id="L202">    constraints.gridy++;</span>
+<span class="nc" id="L203">    constraints.insets = new Insets(8, 0, 4, 10);</span>
+<span class="nc" id="L204">    panel.add(Theme.muted(&quot;期望时间&quot;), constraints);</span>
+<span class="nc" id="L205">    constraints.gridx = 1;</span>
+<span class="nc" id="L206">    LocalDateTime defaultTime = LocalDateTime.now().plusDays(1).withHour(15).withMinute(0);</span>
+<span class="nc" id="L207">    Date defaultDate = Date.from(defaultTime.atZone(ZoneId.systemDefault()).toInstant());</span>
+<span class="nc" id="L208">    SpinnerDateModel dateModel =</span>
+        new SpinnerDateModel(defaultDate, null, null, java.util.Calendar.MINUTE);
+<span class="nc" id="L210">    expectedSpinner.setModel(dateModel);</span>
+<span class="nc" id="L211">    expectedSpinner.setEditor(new JSpinner.DateEditor(expectedSpinner, &quot;yyyy-MM-dd HH:mm&quot;));</span>
+<span class="nc" id="L212">    expectedSpinner.setPreferredSize(new Dimension(190, 34));</span>
+<span class="nc" id="L213">    panel.add(expectedSpinner, constraints);</span>
+
+<span class="nc" id="L215">    constraints.gridx = 2;</span>
+<span class="nc" id="L216">    constraints.insets = new Insets(8, 8, 4, 0);</span>
+<span class="nc" id="L217">    panel.add(Theme.muted(&quot;备注（可选，200 字以内）&quot;), constraints);</span>
+
+<span class="nc" id="L219">    constraints.gridx = 0;</span>
+<span class="nc" id="L220">    constraints.gridy++;</span>
+<span class="nc" id="L221">    constraints.gridwidth = 3;</span>
+<span class="nc" id="L222">    constraints.fill = GridBagConstraints.BOTH;</span>
+<span class="nc" id="L223">    constraints.insets = new Insets(0, 0, 0, 0);</span>
+<span class="nc" id="L224">    noteArea.setLineWrap(true);</span>
+<span class="nc" id="L225">    noteArea.setWrapStyleWord(true);</span>
+<span class="nc" id="L226">    noteArea.setBorder(</span>
+<span class="nc" id="L227">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L228">            BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L229">            BorderFactory.createEmptyBorder(8, 10, 8, 10)));</span>
+<span class="nc" id="L230">    panel.add(noteArea, constraints);</span>
+<span class="nc" id="L231">    return panel;</span>
+  }
+
+  private JPanel actions() {
+<span class="nc" id="L235">    JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));</span>
+<span class="nc" id="L236">    panel.setBackground(Theme.BG);</span>
+<span class="nc" id="L237">    JButton close = Theme.secondary(&quot;关闭&quot;);</span>
+<span class="nc" id="L238">    close.addActionListener(event -&gt; dispose());</span>
+<span class="nc" id="L239">    panel.add(close);</span>
+<span class="nc bnc" id="L240" title="All 2 branches missed.">    if (user.getRole() == Role.BUYER</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        &amp;&amp; product.getStatus() == ProductStatus.PUBLISHED</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        &amp;&amp; product.getSellerId() != user.getUserId()) {</span>
+<span class="nc" id="L243">      JButton reserve = Theme.primary(&quot;提交预约&quot;);</span>
+<span class="nc" id="L244">      reserve.addActionListener(event -&gt; submitReservation());</span>
+<span class="nc" id="L245">      panel.add(reserve);</span>
+    }
+<span class="nc" id="L247">    return panel;</span>
+  }
+
+  private void submitReservation() {
+<span class="nc" id="L251">    Date date = (Date) expectedSpinner.getValue();</span>
+<span class="nc" id="L252">    LocalDateTime expected = LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());</span>
+    try {
+<span class="nc" id="L254">      market</span>
+<span class="nc" id="L255">          .reservations()</span>
+<span class="nc" id="L256">          .reserve(user.getUserId(), product.getProductId(), expected, noteArea.getText());</span>
+<span class="nc" id="L257">      UiUtils.info(this, &quot;预约已提交，请等待卖家确认。可在“我的预约”中查看状态。&quot;);</span>
+<span class="nc" id="L258">      dispose();</span>
+<span class="nc" id="L259">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L260">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L261">    }</span>
+<span class="nc" id="L262">  }</span>
+
+  private JLabel sectionTitle(String text) {
+<span class="nc" id="L265">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L266">    label.setFont(Theme.font(Font.BOLD, 15));</span>
+<span class="nc" id="L267">    label.setForeground(Theme.INK);</span>
+<span class="nc" id="L268">    return label;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

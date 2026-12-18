@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductRevision.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">ProductRevision.java</span></div><h1>ProductRevision.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** 已发布商品修改描述或图片时保存的版本记录。 */
+public class ProductRevision {
+
+  private long revisionId;
+  private long productId;
+  private long editorId;
+  private String beforeDescription;
+  private String afterDescription;
+  private List&lt;String&gt; beforeImages;
+  private List&lt;String&gt; afterImages;
+  private LocalDateTime createdAt;
+
+<span class="fc" id="L18">  public ProductRevision() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L20">  }</span>
+
+  public long getRevisionId() {
+<span class="fc" id="L23">    return revisionId;</span>
+  }
+
+  public void setRevisionId(long revisionId) {
+<span class="fc" id="L27">    this.revisionId = revisionId;</span>
+<span class="fc" id="L28">  }</span>
+
+  public long getProductId() {
+<span class="nc" id="L31">    return productId;</span>
+  }
+
+  public void setProductId(long productId) {
+<span class="fc" id="L35">    this.productId = productId;</span>
+<span class="fc" id="L36">  }</span>
+
+  public long getEditorId() {
+<span class="nc" id="L39">    return editorId;</span>
+  }
+
+  public void setEditorId(long editorId) {
+<span class="fc" id="L43">    this.editorId = editorId;</span>
+<span class="fc" id="L44">  }</span>
+
+  public String getBeforeDescription() {
+<span class="nc" id="L47">    return beforeDescription;</span>
+  }
+
+  public void setBeforeDescription(String beforeDescription) {
+<span class="fc" id="L51">    this.beforeDescription = beforeDescription;</span>
+<span class="fc" id="L52">  }</span>
+
+  public String getAfterDescription() {
+<span class="nc" id="L55">    return afterDescription;</span>
+  }
+
+  public void setAfterDescription(String afterDescription) {
+<span class="fc" id="L59">    this.afterDescription = afterDescription;</span>
+<span class="fc" id="L60">  }</span>
+
+  public List&lt;String&gt; getBeforeImages() {
+<span class="nc" id="L63">    return beforeImages;</span>
+  }
+
+  public void setBeforeImages(List&lt;String&gt; beforeImages) {
+<span class="fc" id="L67">    this.beforeImages = beforeImages;</span>
+<span class="fc" id="L68">  }</span>
+
+  public List&lt;String&gt; getAfterImages() {
+<span class="nc" id="L71">    return afterImages;</span>
+  }
+
+  public void setAfterImages(List&lt;String&gt; afterImages) {
+<span class="fc" id="L75">    this.afterImages = afterImages;</span>
+<span class="fc" id="L76">  }</span>
+
+  public LocalDateTime getCreatedAt() {
+<span class="nc" id="L79">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L83">    this.createdAt = createdAt;</span>
+<span class="fc" id="L84">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
