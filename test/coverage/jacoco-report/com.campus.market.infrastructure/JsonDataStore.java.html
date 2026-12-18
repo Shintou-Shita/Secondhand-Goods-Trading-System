@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonDataStore.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.infrastructure</a> &gt; <span class="el_source">JsonDataStore.java</span></div><h1>JsonDataStore.java</h1><pre class="source lang-java linenums">package com.campus.market.infrastructure;
+
+import com.google.gson.Gson;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/** JSON 文件存储。每次保存先写临时文件再原子替换，避免进程中断留下半截 JSON。 */
+public final class JsonDataStore implements DataStore {
+
+  private final Path file;
+<span class="fc" id="L17">  private final Gson gson = GsonFactory.create();</span>
+
+<span class="fc" id="L19">  public JsonDataStore(Path file) {</span>
+<span class="fc" id="L20">    this.file = file.toAbsolutePath().normalize();</span>
+<span class="fc" id="L21">  }</span>
+
+  public Path file() {
+<span class="nc" id="L24">    return file;</span>
+  }
+
+  @Override
+  public MarketData load() {
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">    if (!Files.exists(file) || file.toFile().length() == 0L) {</span>
+<span class="fc" id="L30">      return null;</span>
+    }
+<span class="fc" id="L32">    try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L33">      MarketData data = gson.fromJson(reader, MarketData.class);</span>
+<span class="pc bpc" id="L34" title="1 of 2 branches missed.">      if (data == null) {</span>
+<span class="nc" id="L35">        return null;</span>
+      }
+<span class="fc" id="L37">      data.attach(this);</span>
+<span class="fc" id="L38">      return data;</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">    } catch (IOException | RuntimeException ex) {</span>
+<span class="nc" id="L40">      throw new IllegalStateException(&quot;读取数据文件失败：&quot; + file, ex);</span>
+    }
+  }
+
+  @Override
+  public void save(MarketData data) {
+    try {
+<span class="fc" id="L47">      Path parent = file.getParent();</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">      if (parent != null) {</span>
+<span class="fc" id="L49">        Files.createDirectories(parent);</span>
+      }
+<span class="fc" id="L51">      Path temporary = file.resolveSibling(file.getFileName() + &quot;.tmp&quot;);</span>
+<span class="fc" id="L52">      try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L53">        gson.toJson(data, writer);</span>
+      }
+      try {
+<span class="fc" id="L56">        Files.move(</span>
+            temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+<span class="nc" id="L58">      } catch (AtomicMoveNotSupportedException ex) {</span>
+<span class="nc" id="L59">        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="fc" id="L60">      }</span>
+<span class="nc" id="L61">    } catch (IOException ex) {</span>
+<span class="nc" id="L62">      throw new IllegalStateException(&quot;保存数据文件失败：&quot; + file, ex);</span>
+<span class="fc" id="L63">    }</span>
+<span class="fc" id="L64">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

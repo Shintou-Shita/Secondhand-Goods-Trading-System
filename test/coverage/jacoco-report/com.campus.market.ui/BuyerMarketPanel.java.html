@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BuyerMarketPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">BuyerMarketPanel.java</span></div><h1>BuyerMarketPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Category;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductCondition;
+import com.campus.market.domain.SortOrder;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.PageResult;
+import com.campus.market.domain.value.ProductQuery;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+
+/** 买家商品大厅：组合筛选、分页和查看详情。 */
+public final class BuyerMarketPanel extends JPanel implements Refreshable {
+
+  private final Marketplace market;
+  private final User user;
+  private final AppShell shell;
+<span class="nc" id="L36">  private final JTextField keywordField = Theme.textField(14);</span>
+<span class="nc" id="L37">  private final JTextField minPriceField = Theme.textField(6);</span>
+<span class="nc" id="L38">  private final JTextField maxPriceField = Theme.textField(6);</span>
+<span class="nc" id="L39">  private final JComboBox&lt;String&gt; categoryBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L40">  private final JComboBox&lt;String&gt; conditionBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L41">  private final JComboBox&lt;String&gt; campusBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L42">  private final JComboBox&lt;String&gt; sortBox = new JComboBox&lt;&gt;();</span>
+<span class="nc" id="L43">  private final DefaultTableModel model =</span>
+<span class="nc" id="L44">      new DefaultTableModel(new Object[] {&quot;标题&quot;, &quot;分类&quot;, &quot;成色&quot;, &quot;校区&quot;, &quot;价格&quot;, &quot;状态&quot;, &quot;发布时间&quot;}, 0) {</span>
+        @Override
+        public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L47">          return false;</span>
+        }
+      };
+<span class="nc" id="L50">  private final JTable table = new JTable(model);</span>
+<span class="nc" id="L51">  private final JLabel pageLabel = Theme.muted(&quot;第 0 / 0 页&quot;);</span>
+<span class="nc" id="L52">  private final JButton previousButton = Theme.secondary(&quot;上一页&quot;);</span>
+<span class="nc" id="L53">  private final JButton nextButton = Theme.secondary(&quot;下一页&quot;);</span>
+<span class="nc" id="L54">  private List&lt;Category&gt; categories = List.of();</span>
+<span class="nc" id="L55">  private List&lt;Product&gt; products = List.of();</span>
+<span class="nc" id="L56">  private int currentPage = 1;</span>
+  private int totalPages;
+
+<span class="nc" id="L59">  public BuyerMarketPanel(Marketplace market, User user, AppShell shell) {</span>
+<span class="nc" id="L60">    this.market = market;</span>
+<span class="nc" id="L61">    this.user = user;</span>
+<span class="nc" id="L62">    this.shell = shell;</span>
+<span class="nc" id="L63">    setLayout(new BorderLayout(0, 12));</span>
+<span class="nc" id="L64">    setBackground(Theme.BG);</span>
+<span class="nc" id="L65">    setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));</span>
+<span class="nc" id="L66">    add(filters(), BorderLayout.NORTH);</span>
+<span class="nc" id="L67">    add(tablePanel(), BorderLayout.CENTER);</span>
+<span class="nc" id="L68">    add(pager(), BorderLayout.SOUTH);</span>
+<span class="nc" id="L69">    loadCategories();</span>
+<span class="nc" id="L70">    refreshData();</span>
+<span class="nc" id="L71">  }</span>
+
+  private JPanel filters() {
+<span class="nc" id="L74">    JPanel wrapper = Theme.card();</span>
+<span class="nc" id="L75">    wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L76">    JLabel title = Theme.title(&quot;发现校园好物&quot;, 20);</span>
+<span class="nc" id="L77">    title.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L78">    wrapper.add(title);</span>
+<span class="nc" id="L79">    JLabel hint = Theme.muted(&quot;关键词、分类、价格、成色和校区可组合筛选；只展示已发布商品。&quot;);</span>
+<span class="nc" id="L80">    hint.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L81">    wrapper.add(hint);</span>
+<span class="nc" id="L82">    wrapper.add(javax.swing.Box.createVerticalStrut(10));</span>
+
+<span class="nc" id="L84">    JPanel rowOne = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 3));</span>
+<span class="nc" id="L85">    rowOne.setOpaque(false);</span>
+<span class="nc" id="L86">    rowOne.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L87">    rowOne.add(Theme.muted(&quot;关键词&quot;));</span>
+<span class="nc" id="L88">    keywordField.setPreferredSize(new Dimension(190, 34));</span>
+<span class="nc" id="L89">    rowOne.add(keywordField);</span>
+<span class="nc" id="L90">    rowOne.add(Theme.muted(&quot;分类&quot;));</span>
+<span class="nc" id="L91">    categoryBox.setPreferredSize(new Dimension(130, 34));</span>
+<span class="nc" id="L92">    rowOne.add(categoryBox);</span>
+<span class="nc" id="L93">    rowOne.add(Theme.muted(&quot;成色&quot;));</span>
+<span class="nc" id="L94">    conditionBox.setPreferredSize(new Dimension(140, 34));</span>
+<span class="nc" id="L95">    rowOne.add(conditionBox);</span>
+<span class="nc" id="L96">    rowOne.add(Theme.muted(&quot;校区&quot;));</span>
+<span class="nc" id="L97">    campusBox.setPreferredSize(new Dimension(110, 34));</span>
+<span class="nc" id="L98">    rowOne.add(campusBox);</span>
+<span class="nc" id="L99">    wrapper.add(rowOne);</span>
+
+<span class="nc" id="L101">    JPanel rowTwo = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 3));</span>
+<span class="nc" id="L102">    rowTwo.setOpaque(false);</span>
+<span class="nc" id="L103">    rowTwo.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L104">    rowTwo.add(Theme.muted(&quot;价格&quot;));</span>
+<span class="nc" id="L105">    minPriceField.setPreferredSize(new Dimension(80, 34));</span>
+<span class="nc" id="L106">    maxPriceField.setPreferredSize(new Dimension(80, 34));</span>
+<span class="nc" id="L107">    rowTwo.add(minPriceField);</span>
+<span class="nc" id="L108">    rowTwo.add(new JLabel(&quot;—&quot;));</span>
+<span class="nc" id="L109">    rowTwo.add(maxPriceField);</span>
+<span class="nc" id="L110">    rowTwo.add(Theme.muted(&quot;排序&quot;));</span>
+<span class="nc" id="L111">    sortBox.addItem(&quot;最新发布&quot;);</span>
+<span class="nc" id="L112">    sortBox.addItem(&quot;价格从低到高&quot;);</span>
+<span class="nc" id="L113">    sortBox.addItem(&quot;价格从高到低&quot;);</span>
+<span class="nc" id="L114">    sortBox.setPreferredSize(new Dimension(140, 34));</span>
+<span class="nc" id="L115">    rowTwo.add(sortBox);</span>
+<span class="nc" id="L116">    JButton search = Theme.primary(&quot;搜索&quot;);</span>
+<span class="nc" id="L117">    search.addActionListener(event -&gt; loadPage(1));</span>
+<span class="nc" id="L118">    rowTwo.add(search);</span>
+<span class="nc" id="L119">    JButton reset = Theme.secondary(&quot;重置&quot;);</span>
+<span class="nc" id="L120">    reset.addActionListener(event -&gt; resetFilters());</span>
+<span class="nc" id="L121">    rowTwo.add(reset);</span>
+<span class="nc" id="L122">    wrapper.add(rowTwo);</span>
+<span class="nc" id="L123">    return wrapper;</span>
+  }
+
+  private JPanel tablePanel() {
+<span class="nc" id="L127">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L128">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L129">    JPanel toolbar = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L130">    toolbar.setOpaque(false);</span>
+<span class="nc" id="L131">    toolbar.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));</span>
+<span class="nc" id="L132">    JLabel title = Theme.title(&quot;商品列表&quot;, 16);</span>
+<span class="nc" id="L133">    toolbar.add(title, BorderLayout.WEST);</span>
+<span class="nc" id="L134">    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));</span>
+<span class="nc" id="L135">    actions.setOpaque(false);</span>
+<span class="nc" id="L136">    JButton view = Theme.primary(&quot;查看详情&quot;);</span>
+<span class="nc" id="L137">    view.addActionListener(event -&gt; openSelected());</span>
+<span class="nc" id="L138">    actions.add(view);</span>
+<span class="nc" id="L139">    JButton refresh = Theme.secondary(&quot;刷新&quot;);</span>
+<span class="nc" id="L140">    refresh.addActionListener(event -&gt; refreshData());</span>
+<span class="nc" id="L141">    actions.add(refresh);</span>
+<span class="nc" id="L142">    toolbar.add(actions, BorderLayout.EAST);</span>
+<span class="nc" id="L143">    panel.add(toolbar, BorderLayout.NORTH);</span>
+<span class="nc" id="L144">    Theme.styleTable(table);</span>
+<span class="nc" id="L145">    UiUtils.setColumnWidths(table, 300, 110, 120, 90, 90, 80, 150);</span>
+<span class="nc" id="L146">    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L147">    table.addMouseListener(</span>
+<span class="nc" id="L148">        new MouseAdapter() {</span>
+          @Override
+          public void mouseClicked(MouseEvent event) {
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            if (event.getClickCount() == 2) {</span>
+<span class="nc" id="L152">              openSelected();</span>
+            }
+<span class="nc" id="L154">          }</span>
+        });
+<span class="nc" id="L156">    UiUtils.colorColumn(table, 5, value -&gt; Theme.TEAL);</span>
+<span class="nc" id="L157">    JScrollPane scrollPane = new JScrollPane(table);</span>
+<span class="nc" id="L158">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L159">    panel.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L160">    return panel;</span>
+  }
+
+  private JPanel pager() {
+<span class="nc" id="L164">    JPanel pager = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));</span>
+<span class="nc" id="L165">    pager.setOpaque(false);</span>
+<span class="nc" id="L166">    previousButton.addActionListener(event -&gt; loadPage(currentPage - 1));</span>
+<span class="nc" id="L167">    nextButton.addActionListener(event -&gt; loadPage(currentPage + 1));</span>
+<span class="nc" id="L168">    pager.add(pageLabel);</span>
+<span class="nc" id="L169">    pager.add(previousButton);</span>
+<span class="nc" id="L170">    pager.add(nextButton);</span>
+<span class="nc" id="L171">    return pager;</span>
+  }
+
+  private void loadCategories() {
+<span class="nc" id="L175">    categories = market.catalog().categories();</span>
+<span class="nc" id="L176">    categoryBox.removeAllItems();</span>
+<span class="nc" id="L177">    categoryBox.addItem(&quot;全部分类&quot;);</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">    for (Category category : categories) {</span>
+<span class="nc" id="L179">      categoryBox.addItem(category.getName());</span>
+<span class="nc" id="L180">    }</span>
+<span class="nc" id="L181">    conditionBox.removeAllItems();</span>
+<span class="nc" id="L182">    conditionBox.addItem(&quot;全部成色&quot;);</span>
+<span class="nc bnc" id="L183" title="All 2 branches missed.">    for (ProductCondition condition : ProductCondition.values()) {</span>
+<span class="nc" id="L184">      conditionBox.addItem(condition.label());</span>
+    }
+<span class="nc" id="L186">    campusBox.removeAllItems();</span>
+<span class="nc" id="L187">    campusBox.addItem(&quot;全部校区&quot;);</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">    for (String campus : com.campus.market.service.CatalogService.CAMPUSES) {</span>
+<span class="nc" id="L189">      campusBox.addItem(campus);</span>
+<span class="nc" id="L190">    }</span>
+<span class="nc" id="L191">  }</span>
+
+  private void resetFilters() {
+<span class="nc" id="L194">    keywordField.setText(&quot;&quot;);</span>
+<span class="nc" id="L195">    minPriceField.setText(&quot;&quot;);</span>
+<span class="nc" id="L196">    maxPriceField.setText(&quot;&quot;);</span>
+<span class="nc" id="L197">    categoryBox.setSelectedIndex(0);</span>
+<span class="nc" id="L198">    conditionBox.setSelectedIndex(0);</span>
+<span class="nc" id="L199">    campusBox.setSelectedIndex(0);</span>
+<span class="nc" id="L200">    sortBox.setSelectedIndex(0);</span>
+<span class="nc" id="L201">    loadPage(1);</span>
+<span class="nc" id="L202">  }</span>
+
+  private void loadPage(int page) {
+    try {
+<span class="nc" id="L206">      ProductQuery query =</span>
+          new ProductQuery(
+<span class="nc" id="L208">              keywordField.getText(),</span>
+<span class="nc" id="L209">              selectedCategoryId(),</span>
+<span class="nc" id="L210">              parsePrice(minPriceField.getText(), &quot;最低价&quot;),</span>
+<span class="nc" id="L211">              parsePrice(maxPriceField.getText(), &quot;最高价&quot;),</span>
+<span class="nc" id="L212">              selectedCondition(),</span>
+<span class="nc" id="L213">              selectedCampus(),</span>
+<span class="nc" id="L214">              selectedSort(),</span>
+<span class="nc" id="L215">              Math.max(page, 1),</span>
+              20);
+<span class="nc" id="L217">      PageResult&lt;Product&gt; result = market.catalog().search(query, user.getUserId());</span>
+<span class="nc bnc" id="L218" title="All 6 branches missed.">      if (result.items().isEmpty() &amp;&amp; result.total() &gt; 0 &amp;&amp; page &gt; result.totalPages()) {</span>
+<span class="nc" id="L219">        loadPage(result.totalPages());</span>
+<span class="nc" id="L220">        return;</span>
+      }
+<span class="nc" id="L222">      currentPage = result.page();</span>
+<span class="nc" id="L223">      totalPages = result.totalPages();</span>
+<span class="nc" id="L224">      products = result.items();</span>
+<span class="nc" id="L225">      model.setRowCount(0);</span>
+<span class="nc bnc" id="L226" title="All 2 branches missed.">      for (Product product : products) {</span>
+<span class="nc" id="L227">        model.addRow(</span>
+            new Object[] {
+<span class="nc" id="L229">              product.getTitle(),</span>
+<span class="nc" id="L230">              market.catalog().categoryName(product.getCategoryId()),</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">              product.getCondition() == null ? &quot;-&quot; : product.getCondition().label(),</span>
+<span class="nc" id="L232">              product.getCampus(),</span>
+<span class="nc" id="L233">              Theme.money(product.getPrice()),</span>
+<span class="nc" id="L234">              product.getStatus().label(),</span>
+<span class="nc" id="L235">              UiUtils.dateTime(product.getPublishedAt())</span>
+            });
+<span class="nc" id="L237">      }</span>
+<span class="nc" id="L238">      pageLabel.setText(</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">          result.total() == 0</span>
+<span class="nc" id="L240">              ? &quot;暂无商品&quot;</span>
+<span class="nc" id="L241">              : &quot;第 &quot; + currentPage + &quot; / &quot; + totalPages + &quot; 页，共 &quot; + result.total() + &quot; 件&quot;);</span>
+<span class="nc" id="L242">      previousButton.setEnabled(result.hasPrevious());</span>
+<span class="nc" id="L243">      nextButton.setEnabled(result.hasNext());</span>
+<span class="nc bnc" id="L244" title="All 2 branches missed.">      if (!products.isEmpty()) {</span>
+<span class="nc" id="L245">        table.setRowSelectionInterval(0, 0);</span>
+      }
+<span class="nc" id="L247">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L248">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L249">    }</span>
+<span class="nc" id="L250">  }</span>
+
+  private long selectedCategoryId() {
+<span class="nc" id="L253">    int index = categoryBox.getSelectedIndex();</span>
+<span class="nc bnc" id="L254" title="All 4 branches missed.">    if (index &lt;= 0 || index &gt; categories.size()) {</span>
+<span class="nc" id="L255">      return 0;</span>
+    }
+<span class="nc" id="L257">    return categories.get(index - 1).getCategoryId();</span>
+  }
+
+  private ProductCondition selectedCondition() {
+<span class="nc" id="L261">    int index = conditionBox.getSelectedIndex();</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">    if (index &lt;= 0) {</span>
+<span class="nc" id="L263">      return null;</span>
+    }
+<span class="nc" id="L265">    return ProductCondition.values()[index - 1];</span>
+  }
+
+  private String selectedCampus() {
+<span class="nc" id="L269">    int index = campusBox.getSelectedIndex();</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">    return index &lt;= 0 ? null : (String) campusBox.getSelectedItem();</span>
+  }
+
+  private SortOrder selectedSort() {
+<span class="nc bnc" id="L274" title="All 3 branches missed.">    return switch (sortBox.getSelectedIndex()) {</span>
+<span class="nc" id="L275">      case 1 -&gt; SortOrder.PRICE_ASC;</span>
+<span class="nc" id="L276">      case 2 -&gt; SortOrder.PRICE_DESC;</span>
+<span class="nc" id="L277">      default -&gt; SortOrder.PUBLISHED_DESC;</span>
+    };
+  }
+
+  private BigDecimal parsePrice(String text, String field) {
+<span class="nc bnc" id="L282" title="All 4 branches missed.">    if (text == null || text.isBlank()) {</span>
+<span class="nc" id="L283">      return null;</span>
+    }
+    try {
+<span class="nc" id="L286">      return new BigDecimal(text.trim());</span>
+<span class="nc" id="L287">    } catch (NumberFormatException ex) {</span>
+<span class="nc" id="L288">      throw new com.campus.market.exception.ValidationException(field + &quot;必须是数字&quot;);</span>
+    }
+  }
+
+  private void openSelected() {
+<span class="nc" id="L293">    int row = UiUtils.selectedModelRow(table);</span>
+<span class="nc bnc" id="L294" title="All 4 branches missed.">    if (row &lt; 0 || row &gt;= products.size()) {</span>
+<span class="nc" id="L295">      UiUtils.info(this, &quot;请先选择一件商品&quot;);</span>
+<span class="nc" id="L296">      return;</span>
+    }
+<span class="nc" id="L298">    Product product = products.get(row);</span>
+    try {
+<span class="nc" id="L300">      Product latest = market.catalog().getForViewer(product.getProductId(), user.getUserId());</span>
+<span class="nc" id="L301">      new ProductDetailDialog(UiUtils.windowOf(this), market, user, latest).setVisible(true);</span>
+<span class="nc" id="L302">      refreshData();</span>
+<span class="nc" id="L303">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L304">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L305">    }</span>
+<span class="nc" id="L306">  }</span>
+
+  @Override
+  public void refreshData() {
+<span class="nc bnc" id="L310" title="All 2 branches missed.">    loadPage(currentPage == 0 ? 1 : currentPage);</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">    if (shell != null) {</span>
+<span class="nc" id="L312">      shell.refreshUnread();</span>
+    }
+<span class="nc" id="L314">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

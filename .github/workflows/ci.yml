@@ -1,0 +1,48 @@
+# 工作流名称：在 GitHub Actions 页面显示的名称
+name: Java Project CI
+
+# 触发事件：推送到 main / lab4 分支，或向这些分支提交 Pull Request 时自动运行
+on:
+  push:
+    branches: [main, lab4]
+  pull_request:
+    branches: [main, lab4]
+
+# 工作流包含的任务
+jobs:
+  build-and-test:
+    # 运行环境：GitHub 托管的 Ubuntu 最新版本
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # 实验四项目位于仓库 project/ 子目录
+        working-directory: project
+
+    steps:
+      # 第 1 步：检出仓库代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 第 2 步：安装 JDK 21（checkstyle 14.4.0 需要 Java 21 运行时）
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: project/pom.xml
+
+      # 第 3 步：确保 Maven Wrapper 可执行
+      - name: Ensure Maven Wrapper is executable
+        run: chmod +x mvnw
+
+      # 第 4 步：运行全部单元测试、集成测试、JaCoCo 覆盖率报告、Checkstyle 与打包
+      - name: Run tests with Maven
+        run: ./mvnw -B clean verify
+
+      # 第 5 步：上传 JaCoCo 覆盖率报告，便于在 Actions 页面下载查看
+      - name: Upload JaCoCo coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: project/target/site/jacoco/

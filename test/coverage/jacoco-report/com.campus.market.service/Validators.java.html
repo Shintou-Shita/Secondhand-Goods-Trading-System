@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validators.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">Validators.java</span></div><h1>Validators.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.exception.ValidationException;
+
+/** 字符串与数字校验工具，错误消息说明原因和修复方式。 */
+public final class Validators {
+
+  private Validators() {}
+
+  public static String requireText(String value, String fieldName, int min, int max) {
+<span class="fc bfc" id="L11" title="All 2 branches covered.">    String text = value == null ? &quot;&quot; : value.trim();</span>
+<span class="fc" id="L12">    int length = text.codePointCount(0, text.length());</span>
+<span class="fc bfc" id="L13" title="All 4 branches covered.">    if (length &lt; min || length &gt; max) {</span>
+<span class="fc" id="L14">      throw new ValidationException(</span>
+<span class="fc" id="L15">          String.format(&quot;%s长度应为 %d 至 %d 个字符，当前为 %d 个字符&quot;, fieldName, min, max, length));</span>
+    }
+<span class="fc" id="L17">    return text;</span>
+  }
+
+  public static String optionalText(String value, String fieldName, int max) {
+<span class="fc bfc" id="L21" title="All 2 branches covered.">    String text = value == null ? &quot;&quot; : value.trim();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">    if (text.codePointCount(0, text.length()) &gt; max) {</span>
+<span class="fc" id="L23">      throw new ValidationException(String.format(&quot;%s不能超过 %d 个字符&quot;, fieldName, max));</span>
+    }
+<span class="fc" id="L25">    return text;</span>
+  }
+
+  public static String requireNonBlank(String value, String fieldName) {
+<span class="fc bfc" id="L29" title="All 4 branches covered.">    if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L30">      throw new ValidationException(fieldName + &quot;不能为空&quot;);</span>
+    }
+<span class="fc" id="L32">    return value.trim();</span>
+  }
+
+  public static int codePointLength(String value) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (value == null) {</span>
+<span class="fc" id="L37">      return 0;</span>
+    }
+<span class="fc" id="L39">    return value.codePointCount(0, value.length());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

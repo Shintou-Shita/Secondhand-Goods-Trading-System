@@ -1,0 +1,29 @@
+{
+  "1": {
+    "CWE": "CWE-772",
+    "name": "CloseResource",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "35",
+    "At": "FileInputStream input = new FileInputStream(file.toFile());",
+    "verified": true,
+    "reason": "FileInputStream 在 load() 中未关闭，PMD 与 SpotBugs 均独立报告了这一资源泄漏缺陷；已使用 try-with-resources 修复。"
+  },
+  "2": {
+    "CWE": "CWE-838",
+    "name": "RelianceOnDefaultCharset",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "38",
+    "At": "String content = new String(bytes);",
+    "verified": true,
+    "reason": "使用平台默认字符集解码 JSON 字节数组，跨平台可能乱码或解析失败；已显式使用 UTF-8 读取。"
+  },
+  "3": {
+    "CWE": "CWE-563",
+    "name": "UnusedLocalVariable",
+    "File": "src/main/java/com/campus/market/service/AuditService.java",
+    "Line": "63",
+    "At": "User admin = guard.requireRole(adminId, Role.ADMIN);",
+    "verified": true,
+    "reason": "权限校验结果的局部变量 admin 后续未使用，属于冗余代码；已移除该赋值。"
+  }
+}

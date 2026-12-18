@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BuyerReservationsPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">BuyerReservationsPanel.java</span></div><h1>BuyerReservationsPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.Reservation;
+import com.campus.market.domain.ReservationStatus;
+import com.campus.market.domain.User;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+
+/** 买家预约中心。 */
+public final class BuyerReservationsPanel extends JPanel implements Refreshable {
+
+  private final Marketplace market;
+  private final User user;
+  private final AppShell shell;
+<span class="nc" id="L27">  private final DefaultTableModel model =</span>
+<span class="nc" id="L28">      new DefaultTableModel(new Object[] {&quot;预约号&quot;, &quot;商品&quot;, &quot;状态&quot;, &quot;期望时间&quot;, &quot;备注&quot;, &quot;创建时间&quot;, &quot;取消原因&quot;}, 0) {</span>
+        @Override
+        public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L31">          return false;</span>
+        }
+      };
+<span class="nc" id="L34">  private final JTable table = new JTable(model);</span>
+<span class="nc" id="L35">  private List&lt;Reservation&gt; reservations = List.of();</span>
+
+<span class="nc" id="L37">  public BuyerReservationsPanel(Marketplace market, User user, AppShell shell) {</span>
+<span class="nc" id="L38">    this.market = market;</span>
+<span class="nc" id="L39">    this.user = user;</span>
+<span class="nc" id="L40">    this.shell = shell;</span>
+<span class="nc" id="L41">    setLayout(new BorderLayout(0, 12));</span>
+<span class="nc" id="L42">    setBackground(Theme.BG);</span>
+<span class="nc" id="L43">    setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));</span>
+<span class="nc" id="L44">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L45">    add(tablePanel(), BorderLayout.CENTER);</span>
+<span class="nc" id="L46">    refreshData();</span>
+<span class="nc" id="L47">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L50">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L51">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L52">    JPanel texts = new JPanel();</span>
+<span class="nc" id="L53">    texts.setOpaque(false);</span>
+<span class="nc" id="L54">    texts.setLayout(new javax.swing.BoxLayout(texts, javax.swing.BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L55">    JLabel title = Theme.title(&quot;我的预约&quot;, 20);</span>
+<span class="nc" id="L56">    title.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L57">    texts.add(title);</span>
+<span class="nc" id="L58">    JLabel hint = Theme.muted(&quot;待确认预约由卖家在 24 小时内处理；已确认后可在线下验货并确认完成。&quot;);</span>
+<span class="nc" id="L59">    hint.setAlignmentX(LEFT_ALIGNMENT);</span>
+<span class="nc" id="L60">    texts.add(hint);</span>
+<span class="nc" id="L61">    panel.add(texts, BorderLayout.WEST);</span>
+
+<span class="nc" id="L63">    JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));</span>
+<span class="nc" id="L64">    actions.setOpaque(false);</span>
+<span class="nc" id="L65">    JButton refresh = Theme.secondary(&quot;刷新&quot;);</span>
+<span class="nc" id="L66">    refresh.addActionListener(event -&gt; refreshData());</span>
+<span class="nc" id="L67">    actions.add(refresh);</span>
+<span class="nc" id="L68">    JButton detail = Theme.secondary(&quot;查看商品&quot;);</span>
+<span class="nc" id="L69">    detail.addActionListener(event -&gt; viewProduct());</span>
+<span class="nc" id="L70">    actions.add(detail);</span>
+<span class="nc" id="L71">    JButton cancel = Theme.danger(&quot;取消预约&quot;);</span>
+<span class="nc" id="L72">    cancel.addActionListener(event -&gt; cancelSelected());</span>
+<span class="nc" id="L73">    actions.add(cancel);</span>
+<span class="nc" id="L74">    panel.add(actions, BorderLayout.EAST);</span>
+<span class="nc" id="L75">    return panel;</span>
+  }
+
+  private JPanel tablePanel() {
+<span class="nc" id="L79">    JPanel panel = Theme.card();</span>
+<span class="nc" id="L80">    panel.setLayout(new BorderLayout());</span>
+<span class="nc" id="L81">    Theme.styleTable(table);</span>
+<span class="nc" id="L82">    UiUtils.setColumnWidths(table, 70, 300, 90, 145, 190, 145, 230);</span>
+<span class="nc" id="L83">    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="nc" id="L84">    UiUtils.colorColumn(</span>
+        table,
+        2,
+        value -&gt;
+<span class="nc" id="L88">            Arrays.stream(ReservationStatus.values())</span>
+<span class="nc" id="L89">                .filter(status -&gt; status.label().equals(value))</span>
+<span class="nc" id="L90">                .findFirst()</span>
+<span class="nc" id="L91">                .map(UiUtils::reservationColor)</span>
+<span class="nc" id="L92">                .orElse(Theme.MUTED));</span>
+<span class="nc" id="L93">    JScrollPane scrollPane = new JScrollPane(table);</span>
+<span class="nc" id="L94">    scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L95">    panel.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L96">    JLabel footer = Theme.muted(&quot;提示：已完成的预约不能取消；已取消或已失效的预约保留记录用于追溯。&quot;);</span>
+<span class="nc" id="L97">    footer.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));</span>
+<span class="nc" id="L98">    panel.add(footer, BorderLayout.SOUTH);</span>
+<span class="nc" id="L99">    return panel;</span>
+  }
+
+  @Override
+  public void refreshData() {
+    try {
+<span class="nc" id="L105">      reservations = market.reservations().listForBuyer(user.getUserId());</span>
+<span class="nc" id="L106">      model.setRowCount(0);</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">      for (Reservation reservation : reservations) {</span>
+<span class="nc" id="L108">        Product product = market.catalog().getProduct(reservation.getProductId());</span>
+<span class="nc" id="L109">        model.addRow(</span>
+            new Object[] {
+<span class="nc" id="L111">              reservation.getReservationId(),</span>
+<span class="nc" id="L112">              product.getTitle(),</span>
+<span class="nc" id="L113">              reservation.getStatus().label(),</span>
+<span class="nc" id="L114">              UiUtils.dateTime(reservation.getExpectedTime()),</span>
+<span class="nc" id="L115">              UiUtils.truncated(reservation.getNote(), 24),</span>
+<span class="nc" id="L116">              UiUtils.dateTime(reservation.getCreatedAt()),</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">              reservation.getCancelReason() == null ? &quot;-&quot; : reservation.getCancelReason()</span>
+            });
+<span class="nc" id="L119">      }</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">      if (!reservations.isEmpty()) {</span>
+<span class="nc" id="L121">        table.setRowSelectionInterval(0, 0);</span>
+      }
+<span class="nc" id="L123">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L124">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L125">    }</span>
+<span class="nc" id="L126">  }</span>
+
+  private Reservation selected() {
+<span class="nc" id="L129">    int row = UiUtils.selectedModelRow(table);</span>
+<span class="nc bnc" id="L130" title="All 4 branches missed.">    return row &lt; 0 || row &gt;= reservations.size() ? null : reservations.get(row);</span>
+  }
+
+  private void cancelSelected() {
+<span class="nc" id="L134">    Reservation reservation = selected();</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">    if (reservation == null) {</span>
+<span class="nc" id="L136">      UiUtils.info(this, &quot;请先选择一条预约&quot;);</span>
+<span class="nc" id="L137">      return;</span>
+    }
+<span class="nc bnc" id="L139" title="All 2 branches missed.">    if (!reservation.getStatus().isActive()) {</span>
+<span class="nc" id="L140">      UiUtils.info(this, &quot;只有待确认或已确认的预约可以取消&quot;);</span>
+<span class="nc" id="L141">      return;</span>
+    }
+<span class="nc" id="L143">    String reason = UiUtils.prompt(this, &quot;请输入取消原因（可选）&quot;);</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">    if (reason == null) {</span>
+<span class="nc" id="L145">      return;</span>
+    }
+<span class="nc bnc" id="L147" title="All 2 branches missed.">    if (!UiUtils.confirm(this, &quot;确定取消预约 #&quot; + reservation.getReservationId() + &quot; 吗？&quot;)) {</span>
+<span class="nc" id="L148">      return;</span>
+    }
+    try {
+<span class="nc" id="L151">      market.reservations().cancelByBuyer(user.getUserId(), reservation.getReservationId(), reason);</span>
+<span class="nc" id="L152">      UiUtils.info(this, &quot;预约已取消，商品已恢复为可预约状态&quot;);</span>
+<span class="nc" id="L153">      refreshData();</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">      if (shell != null) {</span>
+<span class="nc" id="L155">        shell.refreshUnread();</span>
+      }
+<span class="nc" id="L157">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L158">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L159">    }</span>
+<span class="nc" id="L160">  }</span>
+
+  private void viewProduct() {
+<span class="nc" id="L163">    Reservation reservation = selected();</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">    if (reservation == null) {</span>
+<span class="nc" id="L165">      UiUtils.info(this, &quot;请先选择一条预约&quot;);</span>
+<span class="nc" id="L166">      return;</span>
+    }
+    try {
+<span class="nc" id="L169">      Product product = market.catalog().getProduct(reservation.getProductId());</span>
+<span class="nc" id="L170">      new ProductDetailDialog(UiUtils.windowOf(this), market, user, product).setVisible(true);</span>
+<span class="nc" id="L171">      refreshData();</span>
+<span class="nc" id="L172">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L173">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L174">    }</span>
+<span class="nc" id="L175">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

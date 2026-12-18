@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserTypeAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.infrastructure</a> &gt; <span class="el_source">UserTypeAdapter.java</span></div><h1>UserTypeAdapter.java</h1><pre class="source lang-java linenums">package com.campus.market.infrastructure;
+
+import com.campus.market.domain.Admin;
+import com.campus.market.domain.Buyer;
+import com.campus.market.domain.Seller;
+import com.campus.market.domain.User;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
+
+/** User 继承体系的 Gson 适配器。写入时记录具体子类，读取时恢复为 Buyer、Seller 或 Admin， 避免多态字段在持久化后退化为普通用户。 */
+<span class="fc" id="L17">public final class UserTypeAdapter implements JsonSerializer&lt;User&gt;, JsonDeserializer&lt;User&gt; {</span>
+
+  private static final String TYPE_FIELD = &quot;userType&quot;;
+
+  @Override
+  public JsonElement serialize(User source, Type type, JsonSerializationContext context) {
+<span class="fc" id="L23">    JsonElement element = context.serialize(source, source.getClass());</span>
+<span class="fc" id="L24">    JsonObject object = element.getAsJsonObject();</span>
+<span class="fc" id="L25">    object.addProperty(TYPE_FIELD, source.getClass().getSimpleName());</span>
+<span class="fc" id="L26">    return object;</span>
+  }
+
+  @Override
+  public User deserialize(JsonElement json, Type type, JsonDeserializationContext context)
+      throws JsonParseException {
+<span class="fc" id="L32">    JsonObject object = json.getAsJsonObject();</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">    String kind = object.has(TYPE_FIELD) ? object.get(TYPE_FIELD).getAsString() : &quot;Buyer&quot;;</span>
+    Class&lt;? extends User&gt; concrete =
+<span class="fc bfc" id="L35" title="All 3 branches covered.">        switch (kind) {</span>
+<span class="fc" id="L36">          case &quot;Seller&quot; -&gt; Seller.class;</span>
+<span class="fc" id="L37">          case &quot;Admin&quot; -&gt; Admin.class;</span>
+<span class="fc" id="L38">          default -&gt; Buyer.class;</span>
+        };
+<span class="fc" id="L40">    return context.deserialize(object, concrete);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

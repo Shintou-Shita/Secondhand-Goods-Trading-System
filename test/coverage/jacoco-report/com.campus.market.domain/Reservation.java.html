@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Reservation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">Reservation.java</span></div><h1>Reservation.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+import java.time.LocalDateTime;
+
+/** 预约。同一商品同时最多存在一条待确认或已确认的预约。 */
+public class Reservation {
+
+  private long reservationId;
+  private long productId;
+  private long buyerId;
+<span class="fc" id="L11">  private ReservationStatus status = ReservationStatus.PENDING;</span>
+  private LocalDateTime expectedTime;
+  private String note;
+  private String cancelReason;
+<span class="fc" id="L15">  private int version = 1;</span>
+  private LocalDateTime createdAt;
+  private LocalDateTime expiresAt;
+  private LocalDateTime confirmedAt;
+  private LocalDateTime completedAt;
+  private LocalDateTime cancelledAt;
+
+<span class="fc" id="L22">  public Reservation() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L24">  }</span>
+
+  public long getReservationId() {
+<span class="fc" id="L27">    return reservationId;</span>
+  }
+
+  public void setReservationId(long reservationId) {
+<span class="fc" id="L31">    this.reservationId = reservationId;</span>
+<span class="fc" id="L32">  }</span>
+
+  public long getProductId() {
+<span class="fc" id="L35">    return productId;</span>
+  }
+
+  public void setProductId(long productId) {
+<span class="fc" id="L39">    this.productId = productId;</span>
+<span class="fc" id="L40">  }</span>
+
+  public long getBuyerId() {
+<span class="fc" id="L43">    return buyerId;</span>
+  }
+
+  public void setBuyerId(long buyerId) {
+<span class="fc" id="L47">    this.buyerId = buyerId;</span>
+<span class="fc" id="L48">  }</span>
+
+  public ReservationStatus getStatus() {
+<span class="fc" id="L51">    return status;</span>
+  }
+
+  public void setStatus(ReservationStatus status) {
+<span class="fc" id="L55">    this.status = status;</span>
+<span class="fc" id="L56">  }</span>
+
+  public LocalDateTime getExpectedTime() {
+<span class="nc" id="L59">    return expectedTime;</span>
+  }
+
+  public void setExpectedTime(LocalDateTime expectedTime) {
+<span class="fc" id="L63">    this.expectedTime = expectedTime;</span>
+<span class="fc" id="L64">  }</span>
+
+  public String getNote() {
+<span class="nc" id="L67">    return note;</span>
+  }
+
+  public void setNote(String note) {
+<span class="fc" id="L71">    this.note = note;</span>
+<span class="fc" id="L72">  }</span>
+
+  public String getCancelReason() {
+<span class="fc" id="L75">    return cancelReason;</span>
+  }
+
+  public void setCancelReason(String cancelReason) {
+<span class="fc" id="L79">    this.cancelReason = cancelReason;</span>
+<span class="fc" id="L80">  }</span>
+
+  public int getVersion() {
+<span class="fc" id="L83">    return version;</span>
+  }
+
+  public void setVersion(int version) {
+<span class="fc" id="L87">    this.version = version;</span>
+<span class="fc" id="L88">  }</span>
+
+  public LocalDateTime getCreatedAt() {
+<span class="fc" id="L91">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L95">    this.createdAt = createdAt;</span>
+<span class="fc" id="L96">  }</span>
+
+  public LocalDateTime getExpiresAt() {
+<span class="nc" id="L99">    return expiresAt;</span>
+  }
+
+  public void setExpiresAt(LocalDateTime expiresAt) {
+<span class="fc" id="L103">    this.expiresAt = expiresAt;</span>
+<span class="fc" id="L104">  }</span>
+
+  public LocalDateTime getConfirmedAt() {
+<span class="nc" id="L107">    return confirmedAt;</span>
+  }
+
+  public void setConfirmedAt(LocalDateTime confirmedAt) {
+<span class="fc" id="L111">    this.confirmedAt = confirmedAt;</span>
+<span class="fc" id="L112">  }</span>
+
+  public LocalDateTime getCompletedAt() {
+<span class="fc" id="L115">    return completedAt;</span>
+  }
+
+  public void setCompletedAt(LocalDateTime completedAt) {
+<span class="fc" id="L119">    this.completedAt = completedAt;</span>
+<span class="fc" id="L120">  }</span>
+
+  public LocalDateTime getCancelledAt() {
+<span class="fc" id="L123">    return cancelledAt;</span>
+  }
+
+  public void setCancelledAt(LocalDateTime cancelledAt) {
+<span class="fc" id="L127">    this.cancelledAt = cancelledAt;</span>
+<span class="fc" id="L128">  }</span>
+
+  public boolean isActive() {
+<span class="fc" id="L131">    return status.isActive();</span>
+  }
+
+  public boolean isExpired(LocalDateTime now) {
+<span class="pc bpc" id="L135" title="1 of 6 branches missed.">    return status == ReservationStatus.PENDING &amp;&amp; expiresAt != null &amp;&amp; !expiresAt.isAfter(now);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

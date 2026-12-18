@@ -1,0 +1,98 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.campus:campus-market >----------------------
+[INFO] Building 拾光集市 - 校园二手交易平台 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ campus-market ---
+[INFO] Deleting project/target
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (default) @ campus-market ---
+[INFO] argLine set to -javaagent:~/.m2/repository/org/jacoco/org.jacoco.agent/0.8.14/org.jacoco.agent-0.8.14-runtime.jar=destfile=project/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ campus-market ---
+[INFO] skip non existing resourceDirectory project/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ campus-market ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 79 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ campus-market ---
+[INFO] skip non existing resourceDirectory project/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ campus-market ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 15 source files with javac [debug release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ campus-market ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campus.market.infrastructure.PersistenceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.377 s -- in com.campus.market.infrastructure.PersistenceTest
+[INFO] Running com.campus.market.infrastructure.PasswordHasherTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in com.campus.market.infrastructure.PasswordHasherTest
+[INFO] Running com.campus.market.infrastructure.JsonDataStoreTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.campus.market.infrastructure.JsonDataStoreTest
+[INFO] Running com.campus.market.service.ReservationServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.972 s -- in com.campus.market.service.ReservationServiceTest
+[INFO] Running com.campus.market.service.ReviewServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in com.campus.market.service.ReviewServiceTest
+[INFO] Running com.campus.market.service.CatalogServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in com.campus.market.service.CatalogServiceTest
+[INFO] Running com.campus.market.service.DefectRegressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in com.campus.market.service.DefectRegressionTest
+[INFO] Running com.campus.market.service.ValidatorsTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.campus.market.service.ValidatorsTest
+[INFO] Running com.campus.market.service.IntegrationWorkflowTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.campus.market.service.IntegrationWorkflowTest
+[INFO] Running com.campus.market.service.NotificationServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in com.campus.market.service.NotificationServiceTest
+[INFO] Running com.campus.market.service.AuthServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in com.campus.market.service.AuthServiceTest
+[INFO] Running com.campus.market.service.ReportServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in com.campus.market.service.ReportServiceTest
+[INFO] Running com.campus.market.service.StatisticsServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.campus.market.service.StatisticsServiceTest
+[INFO] Running com.campus.market.service.AuditServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in com.campus.market.service.AuditServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 81, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ campus-market ---
+[INFO] Loading execution data file project/target/jacoco.exec
+[INFO] Analyzed bundle '拾光集市 - 校园二手交易平台' with 89 classes
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ campus-market ---
+[INFO] Building jar: project/target/campus-market-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ campus-market ---
+[WARNING] error_prone_annotations-2.50.0.jar, gson-2.15.0.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] campus-market-1.0.0.jar, error_prone_annotations-2.50.0.jar, gson-2.15.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (checkstyle-verify) @ campus-market ---
+[INFO] Starting audit...
+Audit done.
+[INFO] You have 0 Checkstyle violations.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  39.936 s
+[INFO] Finished at: 2026-12-18T19:08:49+08:00
+[INFO] ------------------------------------------------------------------------

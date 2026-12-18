@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatisticsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">StatisticsService.java</span></div><h1>StatisticsService.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.Reservation;
+import com.campus.market.domain.ReservationStatus;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.SellerStatistics;
+import com.campus.market.exception.ValidationException;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.TimeProvider;
+import java.time.LocalDateTime;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** 卖家经营统计服务。预约、完成和取消使用与明细一致的时间口径。 */
+public final class StatisticsService {
+
+  private static final int MAX_RANGE_DAYS = 366;
+
+  private final MarketData data;
+  private final TimeProvider time;
+  private final AccessGuard guard;
+
+<span class="fc" id="L28">  public StatisticsService(MarketData data, TimeProvider time, AccessGuard guard) {</span>
+<span class="fc" id="L29">    this.data = data;</span>
+<span class="fc" id="L30">    this.time = time;</span>
+<span class="fc" id="L31">    this.guard = guard;</span>
+<span class="fc" id="L32">  }</span>
+
+  /** 默认统计最近 30 天。 */
+  public SellerStatistics defaultSummary(long sellerId) {
+<span class="fc" id="L36">    LocalDateTime to = time.now();</span>
+<span class="fc" id="L37">    return summary(sellerId, to.minusDays(30), to);</span>
+  }
+
+  /** 统计指定时间范围内本人的商品、预约、完成和取消数量。 */
+  public SellerStatistics summary(long sellerId, LocalDateTime from, LocalDateTime to) {
+<span class="fc" id="L42">    synchronized (data) {</span>
+<span class="fc" id="L43">      final User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="pc bpc" id="L44" title="2 of 4 branches missed.">      if (from == null || to == null) {</span>
+<span class="nc" id="L45">        throw new ValidationException(&quot;请选择完整的开始和结束时间&quot;);</span>
+      }
+<span class="fc bfc" id="L47" title="All 2 branches covered.">      if (from.isAfter(to)) {</span>
+<span class="fc" id="L48">        throw new ValidationException(&quot;开始时间不能晚于结束时间&quot;);</span>
+      }
+<span class="fc bfc" id="L50" title="All 2 branches covered.">      if (to.isAfter(from.plusDays(MAX_RANGE_DAYS))) {</span>
+<span class="fc" id="L51">        throw new ValidationException(&quot;统计区间不能超过 366 天&quot;);</span>
+      }
+<span class="fc" id="L53">      Map&lt;ProductStatus, Integer&gt; statusCounts = new EnumMap&lt;&gt;(ProductStatus.class);</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">      for (ProductStatus status : ProductStatus.values()) {</span>
+<span class="fc" id="L55">        statusCounts.put(status, 0);</span>
+      }
+<span class="fc bfc" id="L57" title="All 2 branches covered.">      for (Product product : data.getProducts()) {</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (product.getSellerId() == seller.getUserId()) {</span>
+<span class="fc" id="L59">          statusCounts.merge(product.getStatus(), 1, Integer::sum);</span>
+        }
+<span class="fc" id="L61">      }</span>
+<span class="fc" id="L62">      Set&lt;Long&gt; sellerProductIds =</span>
+<span class="fc" id="L63">          data.getProducts().stream()</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">              .filter(product -&gt; product.getSellerId() == sellerId)</span>
+<span class="fc" id="L65">              .map(Product::getProductId)</span>
+<span class="fc" id="L66">              .collect(Collectors.toSet());</span>
+<span class="fc" id="L67">      int reservationCount = 0;</span>
+<span class="fc" id="L68">      int completedCount = 0;</span>
+<span class="fc" id="L69">      int cancelledCount = 0;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">      for (Reservation reservation : data.getReservations()) {</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (!sellerProductIds.contains(reservation.getProductId())) {</span>
+<span class="nc" id="L72">          continue;</span>
+        }
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (inRange(reservation.getCreatedAt(), from, to)) {</span>
+<span class="fc" id="L75">          reservationCount++;</span>
+        }
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (reservation.getStatus() == ReservationStatus.COMPLETED</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            &amp;&amp; inRange(reservation.getCompletedAt(), from, to)) {</span>
+<span class="fc" id="L79">          completedCount++;</span>
+        }
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (reservation.getStatus() == ReservationStatus.CANCELLED</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            &amp;&amp; inRange(reservation.getCancelledAt(), from, to)) {</span>
+<span class="fc" id="L83">          cancelledCount++;</span>
+        }
+<span class="fc" id="L85">      }</span>
+<span class="fc" id="L86">      return new SellerStatistics(</span>
+          from, to, statusCounts, reservationCount, completedCount, cancelledCount);
+    }
+  }
+
+  private static boolean inRange(LocalDateTime value, LocalDateTime from, LocalDateTime to) {
+<span class="pc bpc" id="L92" title="3 of 6 branches missed.">    return value != null &amp;&amp; !value.isBefore(from) &amp;&amp; !value.isAfter(to);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

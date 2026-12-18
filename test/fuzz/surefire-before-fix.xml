@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.campus.market.fuzz.CatalogSearchFuzzTest" time="14.342" tests="2" errors="2" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="jazzer.internal.basedir" value="test/fuzz"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="test/fuzz/target/test-classes:test/fuzz/target/classes:test/fuzz/../../project/target/campus-market-1.0.0.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.5/junit-jupiter-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.5/junit-jupiter-api-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.5/junit-jupiter-params-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.5/junit-jupiter-engine-5.14.5.jar:~/.m2/repository/com/code-intelligence/jazzer-junit/0.30.0/jazzer-junit-0.30.0.jar:~/.m2/repository/com/code-intelligence/jazzer-api/0.30.0/jazzer-api-0.30.0.jar:~/.m2/repository/com/code-intelligence/jazzer/0.30.0/jazzer-0.30.0.jar:~/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.5/junit-platform-launcher-1.14.5.jar:~/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:~/.m2/repository/org/junit/platform/junit-platform-engine/1.14.5/junit-platform-engine-1.14.5.jar:~/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:~/.m2/repository/org/junit/platform/junit-platform-commons/1.14.5/junit-platform-commons-1.14.5.jar"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/tmp/opencode/jdk21/jdk-21.0.13.1+2/lib"/>
+    <property name="sun.java.command" value="test/fuzz/target/surefire/surefirebooter-20261218190603144_3.jar test/fuzz/target/surefire 2026-12-18T19-06-02_747-jvmRun1 surefire-20261218190603144_1tmp surefire_0-20261218190603144_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="test/fuzz/target/test-classes:test/fuzz/target/classes:test/fuzz/../../project/target/campus-market-1.0.0.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.5/junit-jupiter-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.5/junit-jupiter-api-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.5/junit-jupiter-params-5.14.5.jar:~/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.5/junit-jupiter-engine-5.14.5.jar:~/.m2/repository/com/code-intelligence/jazzer-junit/0.30.0/jazzer-junit-0.30.0.jar:~/.m2/repository/com/code-intelligence/jazzer-api/0.30.0/jazzer-api-0.30.0.jar:~/.m2/repository/com/code-intelligence/jazzer/0.30.0/jazzer-0.30.0.jar:~/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.5/junit-platform-launcher-1.14.5.jar:~/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:~/.m2/repository/org/junit/platform/junit-platform-engine/1.14.5/junit-platform-engine-1.14.5.jar:~/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:~/.m2/repository/org/junit/platform/junit-platform-commons/1.14.5/junit-platform-commons-1.14.5.jar"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="~"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/tmp/opencode/jdk21/jdk-21.0.13.1+2"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="test/fuzz"/>
+    <property name="java.vm.compressedOopsMode" value="32-bit"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="test/fuzz/target/surefire/surefirebooter-20261218190603144_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.1+2-LTS"/>
+    <property name="user.name" value="user"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.6.87.2-microsoft-standard-WSL2"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.13.1+2"/>
+    <property name="localRepository" value="~/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.1"/>
+    <property name="user.dir" value="test/fuzz"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.13.1+2-LTS"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="65.0"/>
+  </properties>
+  <testcase name="searchWithNullableCampus(String, String, byte)[1]" classname="com.campus.market.fuzz.CatalogSearchFuzzTest" time="0.286">
+    <error message="java.lang.NullPointerException: Cannot invoke &quot;String.isBlank()&quot; because the return value of &quot;com.campus.market.domain.value.ProductQuery.campus()&quot; is null" type="com.code_intelligence.jazzer.junit.FuzzTestFindingException"><![CDATA[com.code_intelligence.jazzer.junit.FuzzTestFindingException: java.lang.NullPointerException: Cannot invoke "String.isBlank()" because the return value of "com.campus.market.domain.value.ProductQuery.campus()" is null
+	at com.code_intelligence.jazzer.junit.FuzzTestExtensions.runWithHooks(FuzzTestExtensions.java:127)
+	at com.code_intelligence.jazzer.junit.FuzzTestExtensions.interceptTestTemplateMethod(FuzzTestExtensions.java:82)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.Streams$StreamBuilderImpl.forEachRemaining(Streams.java:411)
+	at java.base/java.util.stream.Streams$ConcatSpliterator.forEachRemaining(Streams.java:734)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.NullPointerException: Cannot invoke "String.isBlank()" because the return value of "com.campus.market.domain.value.ProductQuery.campus()" is null
+	at com.campus.market.service.CatalogService.lambda$search$10(CatalogService.java:274)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:178)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:575)
+	at java.base/java.util.stream.AbstractPipeline.evaluateToArrayNode(AbstractPipeline.java:260)
+	at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:616)
+	at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:622)
+	at java.base/java.util.stream.ReferencePipeline.toList(ReferencePipeline.java:627)
+	at com.campus.market.service.CatalogService.search(CatalogService.java:276)
+	at com.campus.market.fuzz.CatalogSearchFuzzTest.searchWithNullableCampus(CatalogSearchFuzzTest.java:30)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.code_intelligence.jazzer.junit.FuzzTestExtensions.runWithHooks(FuzzTestExtensions.java:115)
+	... 27 more
+]]></error>
+    <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (/tmp/byteBuddyAgent4417757732963267008.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+INFO: Loaded 776 hooks from com.code_intelligence.jazzer.runtime.TraceCmpHooks
+INFO: Loaded 5 hooks from com.code_intelligence.jazzer.runtime.TraceDivHooks
+INFO: Loaded 2 hooks from com.code_intelligence.jazzer.runtime.TraceIndirHooks
+INFO: Loaded 4 hooks from com.code_intelligence.jazzer.runtime.NativeLibHooks
+INFO: Loaded 5 hooks from com.code_intelligence.jazzer.runtime.JazzerApiHooks
+INFO: Loaded 1 hooks from com.code_intelligence.jazzer.sanitizers.BigDecimal
+INFO: Loaded 2 hooks from com.code_intelligence.jazzer.sanitizers.ClojureLangHooks
+INFO: Loaded 5 hooks from com.code_intelligence.jazzer.sanitizers.Deserialization
+INFO: Loaded 24 hooks from com.code_intelligence.jazzer.sanitizers.ExpressionLanguageInjection
+INFO: Loaded 31 hooks from com.code_intelligence.jazzer.sanitizers.FilePathTraversal
+INFO: Loaded 70 hooks from com.code_intelligence.jazzer.sanitizers.LdapInjection
+INFO: Loaded 46 hooks from com.code_intelligence.jazzer.sanitizers.NamingContextLookup
+INFO: Loaded 1 hooks from com.code_intelligence.jazzer.sanitizers.OsCommandInjection
+INFO: Loaded 48 hooks from com.code_intelligence.jazzer.sanitizers.ReflectiveCall
+INFO: Loaded 8 hooks from com.code_intelligence.jazzer.sanitizers.RegexInjection
+INFO: Loaded 16 hooks from com.code_intelligence.jazzer.sanitizers.RegexRoadblocks
+INFO: Loaded 12 hooks from com.code_intelligence.jazzer.sanitizers.ScriptEngineInjection
+INFO: Loaded 3 hooks from com.code_intelligence.jazzer.sanitizers.ServerSideRequestForgery
+INFO: Loaded 19 hooks from com.code_intelligence.jazzer.sanitizers.SqlInjection
+INFO: Loaded 1 hooks from com.code_intelligence.jazzer.sanitizers.TemplateInjection
+INFO: Loaded 63 hooks from com.code_intelligence.jazzer.sanitizers.UnsafeSanitizer
+INFO: Loaded 6 hooks from com.code_intelligence.jazzer.sanitizers.XPathInjection
+INFO: Loaded 20 hooks from com.code_intelligence.jazzer.sanitizers.XmlParserSsrfGuidance
+INFO: Instrumented com.campus.market.fuzz.CatalogSearchFuzzTest (took 262 ms, size +12%)
+]]></system-err>
+  </testcase>
+  <testcase name="searchWithNullableCampus(String, String, byte)[2]" classname="com.campus.market.fuzz.CatalogSearchFuzzTest" time="0.476">
+    <error message="java.lang.NullPointerException: Cannot invoke &quot;String.isBlank()&quot; because the return value of &quot;com.campus.market.domain.value.ProductQuery.campus()&quot; is null" type="com.code_intelligence.jazzer.junit.FuzzTestFindingException"><![CDATA[com.code_intelligence.jazzer.junit.FuzzTestFindingException: java.lang.NullPointerException: Cannot invoke "String.isBlank()" because the return value of "com.campus.market.domain.value.ProductQuery.campus()" is null
+	at com.code_intelligence.jazzer.junit.FuzzTestExecutor.execute(FuzzTestExecutor.java:342)
+	at com.code_intelligence.jazzer.junit.FuzzTestExtensions.startFuzzing(FuzzTestExtensions.java:140)
+	at com.code_intelligence.jazzer.junit.FuzzTestExtensions.interceptTestTemplateMethod(FuzzTestExtensions.java:71)
+	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.Streams$StreamBuilderImpl.forEachRemaining(Streams.java:411)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(ReferencePipeline.java:762)
+	at java.base/java.util.stream.ReferencePipeline$7$1.accept(ReferencePipeline.java:276)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:197)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:151)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:174)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.NullPointerException: Cannot invoke "String.isBlank()" because the return value of "com.campus.market.domain.value.ProductQuery.campus()" is null
+	at com.campus.market.service.CatalogService.lambda$search$10(CatalogService.java:274)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:178)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1708)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:575)
+	at java.base/java.util.stream.AbstractPipeline.evaluateToArrayNode(AbstractPipeline.java:260)
+	at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:616)
+	at java.base/java.util.stream.ReferencePipeline.toArray(ReferencePipeline.java:622)
+	at java.base/java.util.stream.ReferencePipeline.toList(ReferencePipeline.java:627)
+	at com.campus.market.service.CatalogService.search(CatalogService.java:276)
+	at com.campus.market.fuzz.CatalogSearchFuzzTest.searchWithNullableCampus(CatalogSearchFuzzTest.java:30)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+]]></error>
+    <system-out><![CDATA[DEDUP_TOKEN: 73498a631bbeb3b6
+]]></system-out>
+    <system-err><![CDATA[INFO: Using mutator: Arguments[Nullable<String>, Nullable<String>, Byte]
+INFO: using inputs from: test/fuzz/.cifuzz-corpus/com.campus.market.fuzz.CatalogSearchFuzzTest/searchWithNullableCampus
+INFO: using inputs from: /tmp/jazzer-java-seeds9851236156783744884
+]]></system-err>
+  </testcase>
+</testsuite>

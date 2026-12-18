@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/** 用户基类。实验二的类图使用 User 继承体系描述三种角色；实现中保留该继承关系， 同时用 Role 枚举便于持久化适配器和权限判断。 */
+public abstract class User {
+
+  private long userId;
+  private String username;
+  private String phone;
+  private String email;
+  private String passwordHash;
+<span class="fc" id="L14">  private AccountStatus status = AccountStatus.ACTIVE;</span>
+  private int failedLoginAttempts;
+  private LocalDateTime lockUntil;
+  private LocalDateTime createdAt;
+  private LocalDateTime lastLoginAt;
+
+<span class="fc" id="L20">  protected User() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L22">  }</span>
+
+  public abstract Role getRole();
+
+  public long getUserId() {
+<span class="fc" id="L27">    return userId;</span>
+  }
+
+  public void setUserId(long userId) {
+<span class="fc" id="L31">    this.userId = userId;</span>
+<span class="fc" id="L32">  }</span>
+
+  public String getUsername() {
+<span class="fc" id="L35">    return username;</span>
+  }
+
+  public void setUsername(String username) {
+<span class="fc" id="L39">    this.username = username;</span>
+<span class="fc" id="L40">  }</span>
+
+  public String getPhone() {
+<span class="fc" id="L43">    return phone;</span>
+  }
+
+  public void setPhone(String phone) {
+<span class="fc" id="L47">    this.phone = phone;</span>
+<span class="fc" id="L48">  }</span>
+
+  public String getEmail() {
+<span class="fc" id="L51">    return email;</span>
+  }
+
+  public void setEmail(String email) {
+<span class="fc" id="L55">    this.email = email;</span>
+<span class="fc" id="L56">  }</span>
+
+  public String getPasswordHash() {
+<span class="fc" id="L59">    return passwordHash;</span>
+  }
+
+  public void setPasswordHash(String passwordHash) {
+<span class="fc" id="L63">    this.passwordHash = passwordHash;</span>
+<span class="fc" id="L64">  }</span>
+
+  public AccountStatus getStatus() {
+<span class="fc" id="L67">    return status;</span>
+  }
+
+  public void setStatus(AccountStatus status) {
+<span class="fc" id="L71">    this.status = status;</span>
+<span class="fc" id="L72">  }</span>
+
+  public int getFailedLoginAttempts() {
+<span class="fc" id="L75">    return failedLoginAttempts;</span>
+  }
+
+  public void setFailedLoginAttempts(int failedLoginAttempts) {
+<span class="fc" id="L79">    this.failedLoginAttempts = failedLoginAttempts;</span>
+<span class="fc" id="L80">  }</span>
+
+  public LocalDateTime getLockUntil() {
+<span class="fc" id="L83">    return lockUntil;</span>
+  }
+
+  public void setLockUntil(LocalDateTime lockUntil) {
+<span class="fc" id="L87">    this.lockUntil = lockUntil;</span>
+<span class="fc" id="L88">  }</span>
+
+  public LocalDateTime getCreatedAt() {
+<span class="fc" id="L91">    return createdAt;</span>
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+<span class="fc" id="L95">    this.createdAt = createdAt;</span>
+<span class="fc" id="L96">  }</span>
+
+  public LocalDateTime getLastLoginAt() {
+<span class="nc" id="L99">    return lastLoginAt;</span>
+  }
+
+  public void setLastLoginAt(LocalDateTime lastLoginAt) {
+<span class="fc" id="L103">    this.lastLoginAt = lastLoginAt;</span>
+<span class="fc" id="L104">  }</span>
+
+  public boolean isActive() {
+<span class="nc bnc" id="L107" title="All 2 branches missed.">    return status == AccountStatus.ACTIVE;</span>
+  }
+
+  public boolean isLocked(LocalDateTime now) {
+<span class="nc bnc" id="L111" title="All 4 branches missed.">    return lockUntil != null &amp;&amp; lockUntil.isAfter(now);</span>
+  }
+
+  public String displayName() {
+<span class="nc" id="L115">    return username + &quot;（&quot; + getRole().label() + &quot;）&quot;;</span>
+  }
+
+  @Override
+  public boolean equals(Object other) {
+<span class="nc bnc" id="L120" title="All 2 branches missed.">    if (this == other) {</span>
+<span class="nc" id="L121">      return true;</span>
+    }
+<span class="nc bnc" id="L123" title="All 2 branches missed.">    if (!(other instanceof User user)) {</span>
+<span class="nc" id="L124">      return false;</span>
+    }
+<span class="nc bnc" id="L126" title="All 2 branches missed.">    return userId == user.userId;</span>
+  }
+
+  @Override
+  public int hashCode() {
+<span class="nc" id="L131">    return Objects.hash(userId);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

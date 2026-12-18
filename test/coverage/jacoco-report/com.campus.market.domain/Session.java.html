@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Session.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.domain</a> &gt; <span class="el_source">Session.java</span></div><h1>Session.java</h1><pre class="source lang-java linenums">package com.campus.market.domain;
+
+/** 登录会话。会话保存在内存中，30 分钟无操作后失效。 */
+public class Session {
+
+  private final long userId;
+  private final String username;
+  private final Role role;
+  private final java.time.LocalDateTime loginAt;
+  private java.time.LocalDateTime lastActiveAt;
+
+<span class="fc" id="L12">  public Session(User user, java.time.LocalDateTime now) {</span>
+<span class="fc" id="L13">    this.userId = user.getUserId();</span>
+<span class="fc" id="L14">    this.username = user.getUsername();</span>
+<span class="fc" id="L15">    this.role = user.getRole();</span>
+<span class="fc" id="L16">    this.loginAt = now;</span>
+<span class="fc" id="L17">    this.lastActiveAt = now;</span>
+<span class="fc" id="L18">  }</span>
+
+  public long getUserId() {
+<span class="fc" id="L21">    return userId;</span>
+  }
+
+  public String getUsername() {
+<span class="nc" id="L25">    return username;</span>
+  }
+
+  public Role getRole() {
+<span class="nc" id="L29">    return role;</span>
+  }
+
+  public java.time.LocalDateTime getLoginAt() {
+<span class="nc" id="L33">    return loginAt;</span>
+  }
+
+  public java.time.LocalDateTime getLastActiveAt() {
+<span class="fc" id="L37">    return lastActiveAt;</span>
+  }
+
+  public void touch(java.time.LocalDateTime now) {
+<span class="fc" id="L41">    this.lastActiveAt = now;</span>
+<span class="fc" id="L42">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

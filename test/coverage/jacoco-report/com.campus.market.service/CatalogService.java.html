@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">CatalogService.java</span></div><h1>CatalogService.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.AccountStatus;
+import com.campus.market.domain.Category;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductImage;
+import com.campus.market.domain.ProductRevision;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.ReviewStatus;
+import com.campus.market.domain.ReviewTask;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.SortOrder;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.PageResult;
+import com.campus.market.domain.value.ProductDraft;
+import com.campus.market.domain.value.ProductQuery;
+import com.campus.market.exception.ConflictException;
+import com.campus.market.exception.NotFoundException;
+import com.campus.market.exception.PermissionException;
+import com.campus.market.exception.ValidationException;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.TimeProvider;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+
+/** 商品目录服务：草稿、编辑、上下架、提交审核、组合查询和可见性控制。 */
+public final class CatalogService {
+
+<span class="fc" id="L35">  public static final List&lt;String&gt; CAMPUSES = List.of(&quot;东校区&quot;, &quot;西校区&quot;, &quot;南校区&quot;, &quot;北校区&quot;);</span>
+<span class="fc" id="L36">  private static final Set&lt;String&gt; CAMPUS_SET = Set.copyOf(CAMPUSES);</span>
+  private static final int MAX_PAGE_SIZE = 100;
+
+  private final MarketData data;
+  private final TimeProvider time;
+  private final AccessGuard guard;
+  private final AuditService audit;
+
+<span class="fc" id="L44">  public CatalogService(MarketData data, TimeProvider time, AccessGuard guard, AuditService audit) {</span>
+<span class="fc" id="L45">    this.data = data;</span>
+<span class="fc" id="L46">    this.time = time;</span>
+<span class="fc" id="L47">    this.guard = guard;</span>
+<span class="fc" id="L48">    this.audit = audit;</span>
+<span class="fc" id="L49">  }</span>
+
+  /** 创建商品草稿。草稿不会进入公开搜索。 */
+  public Product createDraft(long sellerId, ProductDraft draft) {
+<span class="fc" id="L53">    synchronized (data) {</span>
+<span class="fc" id="L54">      User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="fc" id="L55">      ProductDraft clean = validateDraft(draft);</span>
+<span class="fc" id="L56">      Product product = new Product();</span>
+<span class="fc" id="L57">      product.setProductId(data.nextId(&quot;product&quot;));</span>
+<span class="fc" id="L58">      product.setSellerId(seller.getUserId());</span>
+<span class="fc" id="L59">      applyDraft(product, clean);</span>
+<span class="fc" id="L60">      product.setStatus(ProductStatus.DRAFT);</span>
+<span class="fc" id="L61">      product.setVersion(1);</span>
+<span class="fc" id="L62">      product.setCreatedAt(time.now());</span>
+<span class="fc" id="L63">      product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L64">      data.getProducts().add(product);</span>
+<span class="fc" id="L65">      data.save();</span>
+<span class="fc" id="L66">      audit.record(</span>
+          sellerId,
+<span class="fc" id="L68">          seller.getUsername(),</span>
+          Role.SELLER,
+          &quot;PRODUCT&quot;,
+<span class="fc" id="L71">          product.getProductId(),</span>
+          &quot;CREATE_DRAFT&quot;,
+          &quot;SUCCESS&quot;,
+<span class="fc" id="L74">          &quot;创建商品草稿：&quot; + product.getTitle());</span>
+<span class="fc" id="L75">      return product;</span>
+    }
+  }
+
+  /** 编辑草稿、审核未通过或已下架商品的关键字段。 */
+  public Product updateDraft(long sellerId, long productId, ProductDraft draft) {
+<span class="fc" id="L81">    synchronized (data) {</span>
+<span class="fc" id="L82">      final User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="fc" id="L83">      Product product = guard.requireOwnedProduct(sellerId, productId);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">      if (!product.getStatus().isKeyFieldEditable()) {</span>
+<span class="fc" id="L85">        throw new ConflictException(&quot;当前状态不能修改标题、价格等关键字段，请先下架或等待审核结束&quot;);</span>
+      }
+<span class="fc" id="L87">      ProductDraft clean = validateDraft(draft);</span>
+<span class="fc" id="L88">      applyDraft(product, clean);</span>
+<span class="fc" id="L89">      product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L90">      product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L91">      data.save();</span>
+<span class="fc" id="L92">      audit.record(</span>
+          sellerId,
+<span class="fc" id="L94">          seller.getUsername(),</span>
+          Role.SELLER,
+          &quot;PRODUCT&quot;,
+          productId,
+          &quot;UPDATE_DRAFT&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;更新商品字段&quot;);
+<span class="fc" id="L101">      return product;</span>
+    }
+  }
+
+  /** 已发布商品可直接修改描述和图片，并保留修改前后的版本记录。 */
+  public Product updatePublishedContent(
+      long sellerId, long productId, String description, List&lt;String&gt; imageUrls) {
+<span class="fc" id="L108">    synchronized (data) {</span>
+<span class="fc" id="L109">      final User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="fc" id="L110">      Product product = guard.requireOwnedProduct(sellerId, productId);</span>
+<span class="pc bpc" id="L111" title="1 of 2 branches missed.">      if (product.getStatus() != ProductStatus.PUBLISHED) {</span>
+<span class="nc" id="L112">        throw new ConflictException(&quot;只有已发布商品可以直接修改描述和图片&quot;);</span>
+      }
+<span class="fc" id="L114">      String cleanDescription = Validators.requireText(description, &quot;商品描述&quot;, 10, 2000);</span>
+<span class="fc" id="L115">      List&lt;String&gt; cleanImages = validateImages(imageUrls);</span>
+<span class="fc" id="L116">      List&lt;String&gt; beforeImages = product.getImages().stream().map(ProductImage::getUrl).toList();</span>
+<span class="fc" id="L117">      ProductRevision revision = new ProductRevision();</span>
+<span class="fc" id="L118">      revision.setRevisionId(data.nextId(&quot;revision&quot;));</span>
+<span class="fc" id="L119">      revision.setProductId(productId);</span>
+<span class="fc" id="L120">      revision.setEditorId(sellerId);</span>
+<span class="fc" id="L121">      revision.setBeforeDescription(product.getDescription());</span>
+<span class="fc" id="L122">      revision.setAfterDescription(cleanDescription);</span>
+<span class="fc" id="L123">      revision.setBeforeImages(beforeImages);</span>
+<span class="fc" id="L124">      revision.setAfterImages(cleanImages);</span>
+<span class="fc" id="L125">      revision.setCreatedAt(time.now());</span>
+<span class="fc" id="L126">      data.getRevisions().add(revision);</span>
+<span class="fc" id="L127">      product.setDescription(cleanDescription);</span>
+<span class="fc" id="L128">      product.setImages(buildImages(cleanImages));</span>
+<span class="fc" id="L129">      product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L130">      product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L131">      data.save();</span>
+<span class="fc" id="L132">      audit.record(</span>
+          sellerId,
+<span class="fc" id="L134">          seller.getUsername(),</span>
+          Role.SELLER,
+          &quot;PRODUCT&quot;,
+          productId,
+          &quot;UPDATE_PUBLISHED_CONTENT&quot;,
+          &quot;SUCCESS&quot;,
+<span class="fc" id="L140">          &quot;修改已发布商品描述或图片，版本记录 &quot; + revision.getRevisionId());</span>
+<span class="fc" id="L141">      return product;</span>
+    }
+  }
+
+  /** 卖家下架已发布商品。已预约商品不能直接下架。 */
+  public Product offShelf(long sellerId, long productId) {
+<span class="fc" id="L147">    synchronized (data) {</span>
+<span class="fc" id="L148">      final User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="fc" id="L149">      Product product = guard.requireOwnedProduct(sellerId, productId);</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">      if (product.getStatus() == ProductStatus.OFF_SHELF) {</span>
+<span class="nc" id="L151">        return product;</span>
+      }
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">      if (product.getStatus() != ProductStatus.PUBLISHED) {</span>
+<span class="nc" id="L154">        throw new ConflictException(&quot;只有已发布商品可以下架；有有效预约时请先处理预约&quot;);</span>
+      }
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">      if (data.hasActiveReservation(productId)) {</span>
+<span class="nc" id="L157">        throw new ConflictException(&quot;商品存在有效预约，请先取消或完成预约&quot;);</span>
+      }
+<span class="fc" id="L159">      product.setStatus(ProductStatus.OFF_SHELF);</span>
+<span class="fc" id="L160">      product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L161">      product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L162">      data.save();</span>
+<span class="fc" id="L163">      audit.record(</span>
+          sellerId,
+<span class="fc" id="L165">          seller.getUsername(),</span>
+          Role.SELLER,
+          &quot;PRODUCT&quot;,
+          productId,
+          &quot;OFF_SHELF&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;卖家下架商品&quot;);
+<span class="fc" id="L172">      return product;</span>
+    }
+  }
+
+  /** 提交审核。重复提交返回已有待审核任务，不重复生成。 */
+  public ReviewTask submitForReview(long sellerId, long productId) {
+<span class="fc" id="L178">    synchronized (data) {</span>
+<span class="fc" id="L179">      final User seller = guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="fc" id="L180">      Product product = guard.requireOwnedProduct(sellerId, productId);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">      if (product.getStatus() == ProductStatus.PENDING_REVIEW) {</span>
+<span class="fc" id="L182">        return data.getReviewTasks().stream()</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">            .filter(task -&gt; task.getProductId() == productId)</span>
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">            .filter(task -&gt; task.getStatus() == ReviewStatus.PENDING)</span>
+<span class="fc" id="L185">            .findFirst()</span>
+<span class="pc" id="L186">            .orElseThrow(() -&gt; new ConflictException(&quot;商品处于待审核状态，但审核任务不存在&quot;));</span>
+      }
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">      if (!product.getStatus().isKeyFieldEditable()) {</span>
+<span class="nc" id="L189">        throw new ConflictException(&quot;当前状态不能提交审核&quot;);</span>
+      }
+<span class="fc" id="L191">      validateDraft(toDraft(product));</span>
+<span class="fc" id="L192">      ReviewTask task = new ReviewTask();</span>
+<span class="fc" id="L193">      task.setTaskId(data.nextId(&quot;reviewTask&quot;));</span>
+<span class="fc" id="L194">      task.setProductId(productId);</span>
+<span class="fc" id="L195">      task.setStatus(ReviewStatus.PENDING);</span>
+<span class="fc" id="L196">      task.setCreatedAt(time.now());</span>
+<span class="fc" id="L197">      data.getReviewTasks().add(task);</span>
+<span class="fc" id="L198">      product.setStatus(ProductStatus.PENDING_REVIEW);</span>
+<span class="fc" id="L199">      product.setRejectReason(null);</span>
+<span class="fc" id="L200">      product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L201">      product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L202">      data.save();</span>
+<span class="fc" id="L203">      audit.record(</span>
+          sellerId,
+<span class="fc" id="L205">          seller.getUsername(),</span>
+          Role.SELLER,
+          &quot;PRODUCT&quot;,
+          productId,
+          &quot;SUBMIT_REVIEW&quot;,
+          &quot;SUCCESS&quot;,
+<span class="fc" id="L211">          &quot;提交审核任务 &quot; + task.getTaskId());</span>
+<span class="fc" id="L212">      return task;</span>
+    }
+  }
+
+  public List&lt;Product&gt; listSellerProducts(long sellerId) {
+<span class="nc" id="L217">    synchronized (data) {</span>
+<span class="nc" id="L218">      guard.requireRole(sellerId, Role.SELLER);</span>
+<span class="nc" id="L219">      return data.getProducts().stream()</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">          .filter(product -&gt; product.getSellerId() == sellerId)</span>
+<span class="nc" id="L221">          .sorted(</span>
+<span class="nc" id="L222">              Comparator.comparing(Product::getUpdatedAt)</span>
+<span class="nc" id="L223">                  .thenComparingLong(Product::getProductId)</span>
+<span class="nc" id="L224">                  .reversed())</span>
+<span class="nc" id="L225">          .toList();</span>
+    }
+  }
+
+  public List&lt;Product&gt; listAllProducts(long adminId) {
+<span class="fc" id="L230">    synchronized (data) {</span>
+<span class="fc" id="L231">      guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="fc" id="L232">      return data.getProducts().stream()</span>
+<span class="fc" id="L233">          .sorted(</span>
+<span class="fc" id="L234">              Comparator.comparing(Product::getUpdatedAt)</span>
+<span class="fc" id="L235">                  .thenComparingLong(Product::getProductId)</span>
+<span class="fc" id="L236">                  .reversed())</span>
+<span class="fc" id="L237">          .toList();</span>
+    }
+  }
+
+  /** 组合查询。游客和买家只能看到已发布商品；卖家额外看到本人商品；管理员看到全部。 */
+  public PageResult&lt;Product&gt; search(ProductQuery query, Long viewerId) {
+<span class="fc" id="L243">    synchronized (data) {</span>
+<span class="fc" id="L244">      validateQuery(query);</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">      User viewer = viewerId == null ? null : requireActiveViewer(viewerId);</span>
+<span class="fc" id="L246">      int page = Math.max(query.page(), 1);</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">      int pageSize = query.pageSize() &lt;= 0 ? 20 : Math.min(query.pageSize(), MAX_PAGE_SIZE);</span>
+      String keyword =
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">          query.keyword() == null ? &quot;&quot; : query.keyword().trim().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L250">      List&lt;Product&gt; filtered =</span>
+<span class="fc" id="L251">          data.getProducts().stream()</span>
+<span class="fc" id="L252">              .filter(product -&gt; isVisibleInSearch(product, viewer))</span>
+<span class="fc" id="L253">              .filter(</span>
+                  product -&gt;
+<span class="fc bfc" id="L255" title="All 2 branches covered.">                      keyword.isEmpty()</span>
+<span class="pc bpc" id="L256" title="1 of 2 branches missed.">                          || product.getTitle().toLowerCase(Locale.ROOT).contains(keyword)</span>
+<span class="pc bnc" id="L257" title="All 2 branches missed.">                          || product.getDescription().toLowerCase(Locale.ROOT).contains(keyword))</span>
+<span class="fc" id="L258">              .filter(</span>
+                  product -&gt;
+<span class="pc bpc" id="L260" title="3 of 4 branches missed.">                      query.categoryId() &lt;= 0 || product.getCategoryId() == query.categoryId())</span>
+<span class="fc" id="L261">              .filter(</span>
+                  product -&gt;
+<span class="fc bfc" id="L263" title="All 2 branches covered.">                      query.minPrice() == null</span>
+<span class="pc bpc" id="L264" title="1 of 2 branches missed.">                          || product.getPrice().compareTo(query.minPrice()) &gt;= 0)</span>
+<span class="fc" id="L265">              .filter(</span>
+                  product -&gt;
+<span class="fc bfc" id="L267" title="All 2 branches covered.">                      query.maxPrice() == null</span>
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">                          || product.getPrice().compareTo(query.maxPrice()) &lt;= 0)</span>
+<span class="fc" id="L269">              .filter(</span>
+                  product -&gt;
+<span class="pc bpc" id="L271" title="3 of 4 branches missed.">                      query.condition() == null || product.getCondition() == query.condition())</span>
+<span class="fc" id="L272">              .filter(</span>
+                  product -&gt;
+<span class="fc bfc" id="L274" title="All 2 branches covered.">                      query.campus() == null</span>
+<span class="pc bpc" id="L275" title="1 of 2 branches missed.">                          || query.campus().isBlank()</span>
+<span class="pc bpc" id="L276" title="1 of 2 branches missed.">                          || product.getCampus().equals(query.campus()))</span>
+<span class="fc" id="L277">              .sorted(comparator(query.sort()))</span>
+<span class="fc" id="L278">              .toList();</span>
+<span class="fc" id="L279">      int total = filtered.size();</span>
+<span class="fc" id="L280">      int fromIndex = Math.min((page - 1) * pageSize, total);</span>
+<span class="fc" id="L281">      int toIndex = Math.min(fromIndex + pageSize, total);</span>
+<span class="fc" id="L282">      return new PageResult&lt;&gt;(filtered.subList(fromIndex, toIndex), total, page, pageSize);</span>
+    }
+  }
+
+  /** 查看商品详情。已预约商品允许通过直接链接查看，但不能再发起预约。 */
+  public Product getForViewer(long productId, Long viewerId) {
+<span class="fc" id="L288">    synchronized (data) {</span>
+<span class="fc" id="L289">      Product product = guard.requireProduct(productId);</span>
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">      if (viewerId == null) {</span>
+<span class="nc bnc" id="L291" title="All 2 branches missed.">        if (!product.isDirectlyViewable()) {</span>
+<span class="nc" id="L292">          throw new NotFoundException(&quot;商品不存在或当前不可见&quot;);</span>
+        }
+<span class="nc" id="L294">        return product;</span>
+      }
+<span class="fc" id="L296">      User viewer = requireActiveViewer(viewerId);</span>
+<span class="pc bpc" id="L297" title="1 of 2 branches missed.">      if (viewer.getRole() == Role.ADMIN) {</span>
+<span class="nc" id="L298">        return product;</span>
+      }
+<span class="pc bpc" id="L300" title="3 of 4 branches missed.">      if (viewer.getRole() == Role.SELLER &amp;&amp; product.getSellerId() == viewerId) {</span>
+<span class="nc" id="L301">        return product;</span>
+      }
+<span class="fc bfc" id="L303" title="All 2 branches covered.">      if (product.isDirectlyViewable()) {</span>
+<span class="fc" id="L304">        return product;</span>
+      }
+<span class="fc" id="L306">      throw new NotFoundException(&quot;商品不存在或当前不可见&quot;);</span>
+    }
+  }
+
+  /** 内部服务读取，不执行可见性校验。 */
+  public Product getProduct(long productId) {
+<span class="nc" id="L312">    synchronized (data) {</span>
+<span class="nc" id="L313">      return guard.requireProduct(productId);</span>
+    }
+  }
+
+  public List&lt;Category&gt; categories() {
+<span class="nc" id="L318">    synchronized (data) {</span>
+<span class="nc" id="L319">      return data.getCategories().stream()</span>
+<span class="nc" id="L320">          .filter(Category::isActive)</span>
+<span class="nc" id="L321">          .sorted(Comparator.comparingLong(Category::getCategoryId))</span>
+<span class="nc" id="L322">          .toList();</span>
+    }
+  }
+
+  public String categoryName(long categoryId) {
+<span class="fc" id="L327">    return data.findCategory(categoryId).map(Category::getName).orElse(&quot;未分类&quot;);</span>
+  }
+
+  /** 管理员维护分类名称。 */
+  public Category createCategory(long adminId, String name) {
+<span class="fc" id="L332">    synchronized (data) {</span>
+<span class="fc" id="L333">      final User admin = guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="fc" id="L334">      String cleanName = Validators.requireText(name, &quot;分类名称&quot;, 2, 20);</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">      if (data.findCategoryByName(cleanName).isPresent()) {</span>
+<span class="nc" id="L336">        throw new ConflictException(&quot;分类名称已存在&quot;);</span>
+      }
+<span class="fc" id="L338">      Category category = new Category(data.nextId(&quot;category&quot;), cleanName);</span>
+<span class="fc" id="L339">      data.getCategories().add(category);</span>
+<span class="fc" id="L340">      data.save();</span>
+<span class="fc" id="L341">      audit.record(</span>
+          adminId,
+<span class="fc" id="L343">          admin.getUsername(),</span>
+          Role.ADMIN,
+          &quot;CATEGORY&quot;,
+<span class="fc" id="L346">          category.getCategoryId(),</span>
+          &quot;CREATE_CATEGORY&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;新增分类：&quot; + cleanName);
+<span class="fc" id="L350">      return category;</span>
+    }
+  }
+
+  public ProductDraft toDraft(Product product) {
+<span class="fc" id="L355">    return new ProductDraft(</span>
+<span class="fc" id="L356">        product.getCategoryId(),</span>
+<span class="fc" id="L357">        product.getTitle(),</span>
+<span class="fc" id="L358">        product.getDescription(),</span>
+<span class="fc" id="L359">        product.getPrice(),</span>
+<span class="fc" id="L360">        product.getCondition(),</span>
+<span class="fc" id="L361">        product.getCampus(),</span>
+<span class="fc" id="L362">        product.getImages().stream().map(ProductImage::getUrl).toList());</span>
+  }
+
+  /** 校验商品表单，非法时抛异常并指出具体字段。 */
+  public ProductDraft validateDraft(ProductDraft draft) {
+<span class="pc bpc" id="L367" title="1 of 2 branches missed.">    if (draft == null) {</span>
+<span class="nc" id="L368">      throw new ValidationException(&quot;商品信息不能为空&quot;);</span>
+    }
+<span class="fc" id="L370">    Category category =</span>
+<span class="fc" id="L371">        data.findCategory(draft.categoryId())</span>
+<span class="pc" id="L372">            .orElseThrow(() -&gt; new ValidationException(&quot;请选择有效的商品分类&quot;));</span>
+<span class="pc bpc" id="L373" title="1 of 2 branches missed.">    if (!category.isActive()) {</span>
+<span class="nc" id="L374">      throw new ValidationException(&quot;该分类已停用，请选择其他分类&quot;);</span>
+    }
+<span class="fc" id="L376">    final String title = Validators.requireText(draft.title(), &quot;商品标题&quot;, 5, 60);</span>
+<span class="fc" id="L377">    final String description = Validators.requireText(draft.description(), &quot;商品描述&quot;, 10, 2000);</span>
+<span class="pc bpc" id="L378" title="1 of 2 branches missed.">    if (draft.price() == null) {</span>
+<span class="nc" id="L379">      throw new ValidationException(&quot;请填写商品价格&quot;);</span>
+    }
+<span class="fc bfc" id="L381" title="All 2 branches covered.">    if (draft.price().scale() &gt; 2) {</span>
+<span class="fc" id="L382">      throw new ValidationException(&quot;价格最多保留两位小数&quot;);</span>
+    }
+<span class="fc" id="L384">    BigDecimal min = new BigDecimal(&quot;0.01&quot;);</span>
+<span class="fc" id="L385">    BigDecimal max = new BigDecimal(&quot;99999.99&quot;);</span>
+<span class="fc bfc" id="L386" title="All 4 branches covered.">    if (draft.price().compareTo(min) &lt; 0 || draft.price().compareTo(max) &gt; 0) {</span>
+<span class="fc" id="L387">      throw new ValidationException(&quot;价格必须在 0.01 至 99999.99 元之间&quot;);</span>
+    }
+<span class="pc bpc" id="L389" title="1 of 2 branches missed.">    if (draft.condition() == null) {</span>
+<span class="nc" id="L390">      throw new ValidationException(&quot;请选择商品成色&quot;);</span>
+    }
+<span class="pc bpc" id="L392" title="1 of 2 branches missed.">    String campus = draft.campus() == null ? &quot;&quot; : draft.campus().trim();</span>
+<span class="pc bpc" id="L393" title="1 of 2 branches missed.">    if (!CAMPUS_SET.contains(campus)) {</span>
+<span class="nc" id="L394">      throw new ValidationException(&quot;请选择有效的校区&quot;);</span>
+    }
+<span class="fc" id="L396">    List&lt;String&gt; images = validateImages(draft.imageUrls());</span>
+<span class="fc" id="L397">    return new ProductDraft(</span>
+<span class="fc" id="L398">        category.getCategoryId(),</span>
+        title,
+        description,
+<span class="fc" id="L401">        draft.price(),</span>
+<span class="fc" id="L402">        draft.condition(),</span>
+        campus,
+        images);
+  }
+
+  private List&lt;String&gt; validateImages(List&lt;String&gt; imageUrls) {
+<span class="fc" id="L408">    List&lt;String&gt; clean = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L409" title="1 of 2 branches missed.">    if (imageUrls != null) {</span>
+<span class="fc bfc" id="L410" title="All 2 branches covered.">      for (String url : imageUrls) {</span>
+<span class="pc bpc" id="L411" title="2 of 4 branches missed.">        if (url != null &amp;&amp; !url.isBlank()) {</span>
+<span class="fc" id="L412">          clean.add(url.trim());</span>
+        }
+<span class="fc" id="L414">      }</span>
+    }
+<span class="fc bfc" id="L416" title="All 4 branches covered.">    if (clean.size() &lt; 1 || clean.size() &gt; 9) {</span>
+<span class="fc" id="L417">      throw new ValidationException(&quot;商品图片数量应为 1 至 9 张&quot;);</span>
+    }
+<span class="fc bfc" id="L419" title="All 2 branches covered.">    for (String url : clean) {</span>
+<span class="pc bpc" id="L420" title="1 of 2 branches missed.">      if (url.length() &gt; 300) {</span>
+<span class="nc" id="L421">        throw new ValidationException(&quot;单张图片地址不能超过 300 个字符&quot;);</span>
+      }
+<span class="fc" id="L423">    }</span>
+<span class="fc" id="L424">    return List.copyOf(clean);</span>
+  }
+
+  private void applyDraft(Product product, ProductDraft draft) {
+<span class="fc" id="L428">    product.setCategoryId(draft.categoryId());</span>
+<span class="fc" id="L429">    product.setTitle(draft.title());</span>
+<span class="fc" id="L430">    product.setDescription(draft.description());</span>
+<span class="fc" id="L431">    product.setPrice(draft.price());</span>
+<span class="fc" id="L432">    product.setCondition(draft.condition());</span>
+<span class="fc" id="L433">    product.setCampus(draft.campus());</span>
+<span class="fc" id="L434">    product.setImages(buildImages(draft.imageUrls()));</span>
+<span class="fc" id="L435">  }</span>
+
+  private List&lt;ProductImage&gt; buildImages(List&lt;String&gt; urls) {
+<span class="fc" id="L438">    List&lt;ProductImage&gt; images = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L439">    int index = 0;</span>
+<span class="fc bfc" id="L440" title="All 2 branches covered.">    for (String url : urls) {</span>
+<span class="fc" id="L441">      images.add(new ProductImage(data.nextId(&quot;image&quot;), url, index++));</span>
+<span class="fc" id="L442">    }</span>
+<span class="fc" id="L443">    return images;</span>
+  }
+
+  private User requireActiveViewer(long viewerId) {
+<span class="fc" id="L447">    User viewer =</span>
+<span class="pc" id="L448">        data.findUser(viewerId).orElseThrow(() -&gt; new PermissionException(&quot;当前账号不存在，请重新登录&quot;));</span>
+<span class="pc bpc" id="L449" title="1 of 2 branches missed.">    if (viewer.getStatus() != AccountStatus.ACTIVE) {</span>
+<span class="nc" id="L450">      throw new PermissionException(&quot;账号已被停用，不能继续浏览&quot;);</span>
+    }
+<span class="fc" id="L452">    return viewer;</span>
+  }
+
+  private boolean isVisibleInSearch(Product product, User viewer) {
+<span class="pc bpc" id="L456" title="1 of 2 branches missed.">    if (product.isViolationFlag()) {</span>
+<span class="nc" id="L457">      return false;</span>
+    }
+<span class="pc bpc" id="L459" title="1 of 2 branches missed.">    if (viewer == null) {</span>
+<span class="nc" id="L460">      return product.getStatus().isPubliclyListed();</span>
+    }
+<span class="pc bpc" id="L462" title="1 of 2 branches missed.">    if (viewer.getRole() == Role.ADMIN) {</span>
+<span class="nc" id="L463">      return true;</span>
+    }
+<span class="fc bfc" id="L465" title="All 4 branches covered.">    if (viewer.getRole() == Role.SELLER &amp;&amp; product.getSellerId() == viewer.getUserId()) {</span>
+<span class="fc" id="L466">      return true;</span>
+    }
+<span class="fc" id="L468">    return product.getStatus().isPubliclyListed();</span>
+  }
+
+  private static Comparator&lt;Product&gt; comparator(SortOrder sort) {
+<span class="fc" id="L472">    Comparator&lt;Product&gt; byIdDesc = Comparator.comparingLong(Product::getProductId).reversed();</span>
+<span class="fc bfc" id="L473" title="All 2 branches covered.">    if (sort == SortOrder.PRICE_ASC) {</span>
+<span class="fc" id="L474">      return Comparator.comparing(Product::getPrice).thenComparing(byIdDesc);</span>
+    }
+<span class="pc bpc" id="L476" title="1 of 2 branches missed.">    if (sort == SortOrder.PRICE_DESC) {</span>
+<span class="nc" id="L477">      return Comparator.comparing(Product::getPrice).reversed().thenComparing(byIdDesc);</span>
+    }
+<span class="fc" id="L479">    return (left, right) -&gt; {</span>
+<span class="fc" id="L480">      LocalDateTime l = left.getPublishedAt();</span>
+<span class="fc" id="L481">      LocalDateTime r = right.getPublishedAt();</span>
+      int compared;
+<span class="pc bpc" id="L483" title="1 of 4 branches missed.">      if (l == null &amp;&amp; r == null) {</span>
+<span class="nc" id="L484">        compared = 0;</span>
+<span class="fc bfc" id="L485" title="All 2 branches covered.">      } else if (l == null) {</span>
+<span class="fc" id="L486">        compared = 1;</span>
+<span class="pc bpc" id="L487" title="1 of 2 branches missed.">      } else if (r == null) {</span>
+<span class="nc" id="L488">        compared = -1;</span>
+      } else {
+<span class="fc" id="L490">        compared = r.compareTo(l);</span>
+      }
+<span class="fc bfc" id="L492" title="All 2 branches covered.">      return compared != 0 ? compared : byIdDesc.compare(left, right);</span>
+    };
+  }
+
+  private static void validateQuery(ProductQuery query) {
+<span class="pc bpc" id="L497" title="1 of 2 branches missed.">    if (query == null) {</span>
+<span class="nc" id="L498">      throw new ValidationException(&quot;查询条件不能为空&quot;);</span>
+    }
+<span class="fc bfc" id="L500" title="All 2 branches covered.">    if (query.page() &lt; 1) {</span>
+<span class="fc" id="L501">      throw new ValidationException(&quot;页码必须大于等于 1&quot;);</span>
+    }
+<span class="pc bpc" id="L503" title="2 of 4 branches missed.">    if (query.pageSize() &lt; 1 || query.pageSize() &gt; MAX_PAGE_SIZE) {</span>
+<span class="nc" id="L504">      throw new ValidationException(&quot;每页数量必须在 1 至 100 之间&quot;);</span>
+    }
+<span class="pc bpc" id="L506" title="2 of 4 branches missed.">    if (query.keyword() != null &amp;&amp; query.keyword().trim().length() &gt; 50) {</span>
+<span class="nc" id="L507">      throw new ValidationException(&quot;搜索关键词不能超过 50 个字符&quot;);</span>
+    }
+<span class="pc bpc" id="L509" title="1 of 4 branches missed.">    if (query.minPrice() != null &amp;&amp; query.minPrice().signum() &lt; 0) {</span>
+<span class="nc" id="L510">      throw new ValidationException(&quot;最低价不能为负数&quot;);</span>
+    }
+<span class="pc bpc" id="L512" title="1 of 4 branches missed.">    if (query.maxPrice() != null &amp;&amp; query.maxPrice().signum() &lt; 0) {</span>
+<span class="nc" id="L513">      throw new ValidationException(&quot;最高价不能为负数&quot;);</span>
+    }
+<span class="fc bfc" id="L515" title="All 2 branches covered.">    if (query.minPrice() != null</span>
+<span class="pc bpc" id="L516" title="1 of 2 branches missed.">        &amp;&amp; query.maxPrice() != null</span>
+<span class="fc bfc" id="L517" title="All 2 branches covered.">        &amp;&amp; query.minPrice().compareTo(query.maxPrice()) &gt; 0) {</span>
+<span class="fc" id="L518">      throw new ValidationException(&quot;最低价不能高于最高价&quot;);</span>
+    }
+<span class="fc" id="L520">  }</span>
+
+  /** 仅用于测试与初始化时按 ID 查找分类。 */
+  public Optional&lt;Category&gt; findCategory(long categoryId) {
+<span class="nc" id="L524">    return data.findCategory(categoryId);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,38 @@
+{
+  "1": {
+    "CWE": "CWE-772",
+    "name": "OS_OPEN_STREAM",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "35",
+    "At": "FileInputStream input = new FileInputStream(file.toFile());",
+    "verified": true,
+    "reason": "load() 中创建的 FileInputStream 在正常与异常路径上都没有关闭，存在文件句柄资源泄漏；已改为 try-with-resources 读取。"
+  },
+  "2": {
+    "CWE": "CWE-838",
+    "name": "DM_DEFAULT_ENCODING",
+    "File": "src/main/java/com/campus/market/infrastructure/JsonDataStore.java",
+    "Line": "38",
+    "At": "String content = new String(bytes);",
+    "verified": true,
+    "reason": "new String(byte[]) 依赖平台默认字符集，在非 UTF-8 环境下会读坏 JSON 中的中文；已显式指定 StandardCharsets.UTF_8。"
+  },
+  "3": {
+    "CWE": "CWE-476",
+    "name": "UCF_USELESS_CONTROL_FLOW",
+    "File": "src/main/java/com/campus/market/service/CatalogService.java",
+    "Line": "326",
+    "At": "if (category == null) {\n      // 缺陷 D3：分类不存在时缺少返回，继续调用会触发空指针\n    }",
+    "verified": true,
+    "reason": "category 为 null 时分支为空并继续执行 return category.getName()，传入不存在的分类 ID 必然触发 NullPointerException；已改为 map(...).orElse(\"未分类\")。"
+  },
+  "4": {
+    "CWE": "CWE-563",
+    "name": "DLS_DEAD_LOCAL_STORE",
+    "File": "src/main/java/com/campus/market/service/AuditService.java",
+    "Line": "63",
+    "At": "User admin = guard.requireRole(adminId, Role.ADMIN);",
+    "verified": true,
+    "reason": "query() 中变量 admin 赋值后从未使用（仅借 guard 完成权限校验），属于无效局部变量；已移除变量赋值，仅保留权限校验调用。"
+  }
+}

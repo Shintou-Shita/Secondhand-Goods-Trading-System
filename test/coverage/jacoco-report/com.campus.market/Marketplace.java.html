@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Marketplace.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market</a> &gt; <span class="el_source">Marketplace.java</span></div><h1>Marketplace.java</h1><pre class="source lang-java linenums">package com.campus.market;
+
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductCondition;
+import com.campus.market.domain.ReviewTask;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import com.campus.market.domain.value.ProductDraft;
+import com.campus.market.infrastructure.DataStore;
+import com.campus.market.infrastructure.InMemoryDataStore;
+import com.campus.market.infrastructure.JsonDataStore;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.PasswordHasher;
+import com.campus.market.infrastructure.SystemTimeProvider;
+import com.campus.market.infrastructure.TimeProvider;
+import com.campus.market.service.AccessGuard;
+import com.campus.market.service.AuditService;
+import com.campus.market.service.AuthService;
+import com.campus.market.service.CatalogService;
+import com.campus.market.service.NotificationService;
+import com.campus.market.service.ReportService;
+import com.campus.market.service.ReservationService;
+import com.campus.market.service.ReviewService;
+import com.campus.market.service.SchedulerService;
+import com.campus.market.service.SessionManager;
+import com.campus.market.service.StatisticsService;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+
+/** 应用门面。集中组装仓储、领域服务和演示数据，供桌面界面调用。 */
+public final class Marketplace implements AutoCloseable {
+
+  private final MarketData data;
+  private final SessionManager sessions;
+  private final AuthService auth;
+  private final AuditService audit;
+  private final NotificationService notifications;
+  private final CatalogService catalog;
+  private final ReviewService reviews;
+  private final ReservationService reservations;
+  private final ReportService reports;
+  private final StatisticsService statistics;
+  private final SchedulerService scheduler;
+
+  /**
+   * 创建应用门面。
+   *
+   * @param store 数据存储
+   * @param time 时间源
+   * @param hashIterations 密码哈希迭代次数
+   * @param schedulerEnabled 是否启动预约超时定时任务
+   * @param seedDemo 空库时是否写入演示数据
+   */
+  public Marketplace(
+      DataStore store,
+      TimeProvider time,
+      int hashIterations,
+      boolean schedulerEnabled,
+<span class="fc" id="L61">      boolean seedDemo) {</span>
+<span class="fc" id="L62">    MarketData loaded = store.load();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">    this.data = loaded == null ? new MarketData() : loaded;</span>
+<span class="fc" id="L64">    this.data.attach(store);</span>
+<span class="fc" id="L65">    this.sessions = new SessionManager(time);</span>
+<span class="fc" id="L66">    AccessGuard guard = new AccessGuard(data);</span>
+<span class="fc" id="L67">    this.audit = new AuditService(data, time, guard);</span>
+<span class="fc" id="L68">    this.notifications = new NotificationService(data, time);</span>
+<span class="fc" id="L69">    PasswordHasher hasher = new PasswordHasher(hashIterations);</span>
+<span class="fc" id="L70">    this.auth = new AuthService(data, time, hasher, sessions, audit);</span>
+<span class="fc" id="L71">    this.catalog = new CatalogService(data, time, guard, audit);</span>
+<span class="fc" id="L72">    this.reviews = new ReviewService(data, time, guard, notifications, audit);</span>
+<span class="fc" id="L73">    this.reservations = new ReservationService(data, time, guard, notifications, audit);</span>
+<span class="fc" id="L74">    this.reports = new ReportService(data, time, guard, notifications, audit, reservations);</span>
+<span class="fc" id="L75">    this.statistics = new StatisticsService(data, time, guard);</span>
+<span class="fc bfc" id="L76" title="All 4 branches covered.">    if (data.getUsers().isEmpty() &amp;&amp; seedDemo) {</span>
+<span class="fc" id="L77">      seedDemoData(time);</span>
+    }
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">    if (schedulerEnabled) {</span>
+<span class="nc" id="L80">      this.scheduler = new SchedulerService(reservations);</span>
+<span class="nc" id="L81">      this.scheduler.start();</span>
+    } else {
+<span class="fc" id="L83">      this.scheduler = null;</span>
+    }
+<span class="fc" id="L85">  }</span>
+
+  /** 打开持久化文件；文件不存在时自动创建并写入演示数据。 */
+  public static Marketplace open(Path dataFile) {
+<span class="nc" id="L89">    return new Marketplace(</span>
+        new JsonDataStore(dataFile),
+        new SystemTimeProvider(),
+        PasswordHasher.DEFAULT_ITERATIONS,
+        true,
+        true);
+  }
+
+  /** 测试用内存实例，不写入文件。 */
+  public static Marketplace inMemory(TimeProvider time) {
+<span class="nc" id="L99">    return new Marketplace(</span>
+        new InMemoryDataStore(), time, PasswordHasher.DEFAULT_ITERATIONS, false, false);
+  }
+
+  /** 测试用内存实例，可降低 PBKDF2 迭代次数以加速批量账号创建。 */
+  public static Marketplace inMemory(TimeProvider time, int hashIterations) {
+<span class="fc" id="L105">    return new Marketplace(new InMemoryDataStore(), time, hashIterations, false, false);</span>
+  }
+
+  /** 带演示数据的内存实例，用于截图和手工演示。 */
+  public static Marketplace demo(TimeProvider time) {
+<span class="nc" id="L110">    return new Marketplace(new InMemoryDataStore(), time, 1_000, false, true);</span>
+  }
+
+  public User login(String account, String password) {
+<span class="fc" id="L114">    return auth.login(account, password);</span>
+  }
+
+  public User register(String username, String phone, String email, String rawPassword, Role role) {
+<span class="nc" id="L118">    return auth.register(username, phone, email, rawPassword, role);</span>
+  }
+
+  public void logout() {
+<span class="fc" id="L122">    var session = sessions.peek();</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">    if (session == null) {</span>
+<span class="nc" id="L124">      sessions.logout();</span>
+    } else {
+<span class="fc" id="L126">      auth.logout(session.getUserId());</span>
+    }
+<span class="fc" id="L128">  }</span>
+
+  /** 当前登录用户；会话超时返回 null。 */
+  public User currentUser() {
+<span class="nc" id="L132">    var session = sessions.current();</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">    if (session == null) {</span>
+<span class="nc" id="L134">      return null;</span>
+    }
+<span class="nc" id="L136">    return data.findUser(session.getUserId()).orElse(null);</span>
+  }
+
+  public boolean isSessionExpired() {
+<span class="fc" id="L140">    return sessions.isExpired();</span>
+  }
+
+  public void touchSession() {
+<span class="nc" id="L144">    sessions.current();</span>
+<span class="nc" id="L145">  }</span>
+
+  public SessionManager sessions() {
+<span class="fc" id="L148">    return sessions;</span>
+  }
+
+  public AuthService auth() {
+<span class="fc" id="L152">    return auth;</span>
+  }
+
+  public AuditService audit() {
+<span class="fc" id="L156">    return audit;</span>
+  }
+
+  public NotificationService notifications() {
+<span class="fc" id="L160">    return notifications;</span>
+  }
+
+  public CatalogService catalog() {
+<span class="fc" id="L164">    return catalog;</span>
+  }
+
+  public ReviewService reviews() {
+<span class="fc" id="L168">    return reviews;</span>
+  }
+
+  public ReservationService reservations() {
+<span class="fc" id="L172">    return reservations;</span>
+  }
+
+  public ReportService reports() {
+<span class="fc" id="L176">    return reports;</span>
+  }
+
+  public StatisticsService statistics() {
+<span class="fc" id="L180">    return statistics;</span>
+  }
+
+  public Optional&lt;User&gt; findUser(long userId) {
+<span class="nc" id="L184">    synchronized (data) {</span>
+<span class="nc" id="L185">      return data.findUser(userId);</span>
+    }
+  }
+
+  public String usernameOf(long userId) {
+<span class="nc" id="L190">    return findUser(userId).map(User::getUsername).orElse(&quot;未知用户&quot;);</span>
+  }
+
+  @Override
+  public void close() {
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">    if (scheduler != null) {</span>
+<span class="nc" id="L196">      scheduler.close();</span>
+    }
+<span class="fc" id="L198">  }</span>
+
+  private void seedDemoData(TimeProvider time) {
+<span class="fc" id="L201">    User admin = auth.createPresetAdmin(&quot;admin&quot;, &quot;13800000000&quot;, &quot;admin@campus.local&quot;, &quot;admin123&quot;);</span>
+<span class="fc" id="L202">    User seller1 =</span>
+<span class="fc" id="L203">        auth.register(&quot;linxiao&quot;, &quot;13900000001&quot;, &quot;linxiao@campus.local&quot;, &quot;seller123&quot;, Role.SELLER);</span>
+<span class="fc" id="L204">    User seller2 =</span>
+<span class="fc" id="L205">        auth.register(&quot;chenyu&quot;, &quot;13900000002&quot;, &quot;chenyu@campus.local&quot;, &quot;seller123&quot;, Role.SELLER);</span>
+<span class="fc" id="L206">    final User buyer1 =</span>
+<span class="fc" id="L207">        auth.register(&quot;xiaobei&quot;, &quot;13700000001&quot;, &quot;xiaobei@campus.local&quot;, &quot;buyer123&quot;, Role.BUYER);</span>
+<span class="fc" id="L208">    final User buyer2 =</span>
+<span class="fc" id="L209">        auth.register(&quot;zhouzhou&quot;, &quot;13700000002&quot;, &quot;zhouzhou@campus.local&quot;, &quot;buyer123&quot;, Role.BUYER);</span>
+
+<span class="fc" id="L211">    long digital = catalog.createCategory(admin.getUserId(), &quot;数码电子&quot;).getCategoryId();</span>
+<span class="fc" id="L212">    long books = catalog.createCategory(admin.getUserId(), &quot;教材图书&quot;).getCategoryId();</span>
+<span class="fc" id="L213">    long life = catalog.createCategory(admin.getUserId(), &quot;生活用品&quot;).getCategoryId();</span>
+<span class="fc" id="L214">    long sports = catalog.createCategory(admin.getUserId(), &quot;运动户外&quot;).getCategoryId();</span>
+
+<span class="fc" id="L216">    publish(</span>
+        admin,
+        seller1,
+        new ProductDraft(
+            digital,
+            &quot;九成新 iPad Air 5 64G 蓝色&quot;,
+            &quot;自用 iPad Air 5，64G 蓝色，功能正常，屏幕无划痕，附原装充电器和保护壳。&quot;,
+            new BigDecimal(&quot;2599.00&quot;),
+            ProductCondition.GOOD,
+            &quot;东校区&quot;,
+<span class="fc" id="L226">            List.of(&quot;https://picsum.photos/seed/ipad-air/640/480&quot;)));</span>
+<span class="fc" id="L227">    Product book =</span>
+<span class="fc" id="L228">        publish(</span>
+            admin,
+            seller1,
+            new ProductDraft(
+                books,
+                &quot;《软件工程导论》第六版 张海藩&quot;,
+                &quot;课程教材，笔记很少，重点章节有少量荧光笔标记，不影响阅读。&quot;,
+                new BigDecimal(&quot;25.00&quot;),
+                ProductCondition.LIKE_NEW,
+                &quot;西校区&quot;,
+<span class="fc" id="L238">                List.of(&quot;https://picsum.photos/seed/se-book/640/480&quot;)));</span>
+<span class="fc" id="L239">    publish(</span>
+        admin,
+        seller2,
+        new ProductDraft(
+            sports,
+            &quot;捷安特山地自行车 ATX 720&quot;,
+            &quot;毕业出，骑行两年，变速正常，刹车刚换过，赠送车锁和打气筒。&quot;,
+            new BigDecimal(&quot;680.00&quot;),
+            ProductCondition.GOOD,
+            &quot;南校区&quot;,
+<span class="fc" id="L249">            List.of(&quot;https://picsum.photos/seed/giant-bike/640/480&quot;)));</span>
+<span class="fc" id="L250">    final Product fridge =</span>
+<span class="fc" id="L251">        publish(</span>
+            admin,
+            seller2,
+            new ProductDraft(
+                life,
+                &quot;宿舍小冰箱 48L 静音款&quot;,
+                &quot;宿舍用小冰箱，制冷正常，声音很小，因换宿舍出售，可当面通电验货。&quot;,
+                new BigDecimal(&quot;220.00&quot;),
+                ProductCondition.FAIR,
+                &quot;北校区&quot;,
+<span class="fc" id="L261">                List.of(&quot;https://picsum.photos/seed/mini-fridge/640/480&quot;)));</span>
+<span class="fc" id="L262">    Product chair =</span>
+<span class="fc" id="L263">        publish(</span>
+            admin,
+            seller2,
+            new ProductDraft(
+                life,
+                &quot;人体工学椅 办公学习两用&quot;,
+                &quot;网面透气，腰托可调，使用一年，功能完好，适合宿舍或自习室使用。&quot;,
+                new BigDecimal(&quot;450.00&quot;),
+                ProductCondition.GOOD,
+                &quot;东校区&quot;,
+<span class="fc" id="L273">                List.of(&quot;https://picsum.photos/seed/ergo-chair/640/480&quot;)));</span>
+
+<span class="fc" id="L275">    Product pending =</span>
+<span class="fc" id="L276">        catalog.createDraft(</span>
+<span class="fc" id="L277">            seller1.getUserId(),</span>
+            new ProductDraft(
+                digital,
+                &quot;罗技 MX Master 3S 无线鼠标&quot;,
+                &quot;自用半年，滚轮和按键正常，附 Type-C 充电线，因换设备出售。&quot;,
+                new BigDecimal(&quot;399.00&quot;),
+                ProductCondition.LIKE_NEW,
+                &quot;东校区&quot;,
+<span class="fc" id="L285">                List.of(&quot;https://picsum.photos/seed/mx-master/640/480&quot;)));</span>
+<span class="fc" id="L286">    catalog.submitForReview(seller1.getUserId(), pending.getProductId());</span>
+
+<span class="fc" id="L288">    reservations.reserve(</span>
+<span class="fc" id="L289">        buyer1.getUserId(), book.getProductId(), time.now().plusDays(2), &quot;周三下午三点后方便交易&quot;);</span>
+<span class="fc" id="L290">    reservations.reserve(</span>
+<span class="fc" id="L291">        buyer2.getUserId(), chair.getProductId(), time.now().plusDays(1), &quot;可以到东校区自取&quot;);</span>
+<span class="fc" id="L292">    reservations.confirm(seller2.getUserId(), latestReservationOf(buyer2.getUserId()));</span>
+<span class="fc" id="L293">    reservations.complete(buyer2.getUserId(), latestReservationOf(buyer2.getUserId()));</span>
+<span class="fc" id="L294">    reports.submit(</span>
+<span class="fc" id="L295">        buyer2.getUserId(), fridge.getProductId(), &quot;描述与实物不符&quot;, &quot;商品描述写的是九成新，但图片里能看到明显划痕，请管理员核实处理。&quot;);</span>
+<span class="fc" id="L296">  }</span>
+
+  private Product publish(User admin, User seller, ProductDraft draft) {
+<span class="fc" id="L299">    Product product = catalog.createDraft(seller.getUserId(), draft);</span>
+<span class="fc" id="L300">    ReviewTask task = catalog.submitForReview(seller.getUserId(), product.getProductId());</span>
+<span class="fc" id="L301">    reviews.review(</span>
+<span class="fc" id="L302">        admin.getUserId(),</span>
+<span class="fc" id="L303">        task.getTaskId(),</span>
+        com.campus.market.domain.ReviewStatus.APPROVED,
+        null,
+<span class="fc" id="L306">        product.getVersion());</span>
+<span class="fc" id="L307">    return product;</span>
+  }
+
+  private long latestReservationOf(long buyerId) {
+<span class="fc" id="L311">    return reservations.listForBuyer(buyerId).stream()</span>
+<span class="fc" id="L312">        .max(</span>
+<span class="fc" id="L313">            java.util.Comparator.comparingLong(</span>
+                com.campus.market.domain.Reservation::getReservationId))
+<span class="fc" id="L315">        .orElseThrow()</span>
+<span class="fc" id="L316">        .getReservationId();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

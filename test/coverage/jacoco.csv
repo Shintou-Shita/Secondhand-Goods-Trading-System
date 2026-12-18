@@ -1,0 +1,90 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+拾光集市 - 校园二手交易平台,com.campus.market.domain.value,ProductDraft,2,29,1,1,0,3,1,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.domain.value,ProductQuery,2,34,1,1,0,3,1,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.domain.value,SellerStatistics,6,50,0,0,2,15,2,6,2,6
+拾光集市 - 校园二手交易平台,com.campus.market.domain.value,PageResult,33,18,6,0,5,3,6,1,3,1
+拾光集市 - 校园二手交易平台,com.campus.market.domain.value,LogQuery,2,34,1,1,0,4,1,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,GsonFactory,0,16,0,0,0,5,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,JsonDataStore,43,96,5,5,8,21,5,4,1,3
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,PasswordHasher,14,109,1,9,6,25,2,9,1,5
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,LocalDateTimeAdapter,4,28,1,3,2,8,1,5,0,4
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,InMemoryDataStore,0,6,0,0,0,3,0,3,0,3
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,UserTypeAdapter,1,53,1,4,0,12,1,5,0,3
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,SystemTimeProvider,5,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.infrastructure,MarketData,175,318,35,19,35,55,36,47,17,39
+拾光集市 - 校园二手交易平台,com.campus.market.ui,ProductDetailDialog,885,0,20,0,188,0,20,0,10,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,UiUtils.new DefaultTableCellRenderer() {...},29,0,2,0,7,0,3,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerDashboardPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminProductsPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,BuyerReservationsPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,LoginPanel,662,0,0,0,139,0,11,0,11,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminLogPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,MainFrame.new WindowAdapter() {...},13,0,0,0,3,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,RegisterPanel,541,0,6,0,117,0,13,0,10,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerDashboardPanel,620,0,32,0,141,0,34,0,18,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminReviewPanel,671,0,26,0,162,0,28,0,15,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,UiUtils,241,0,39,0,68,0,42,0,18,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminReportPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,NotificationPanel,434,0,16,0,91,0,18,0,10,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminProductsPanel,421,0,10,0,80,0,14,0,9,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminLogPanel,711,0,20,0,125,0,24,0,14,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,NotificationPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AppShell,682,0,16,0,125,0,24,0,16,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,MainFrame,196,0,12,0,47,0,14,0,8,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminReportPanel,731,0,34,0,191,0,34,0,17,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,AdminReviewPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,BuyerMarketPanel.new MouseAdapter() {...},14,0,2,0,4,0,3,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,BuyerMarketPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerStatsPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,Theme,358,0,0,0,83,0,15,0,15,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,BuyerMarketPanel,1033,0,43,0,209,0,43,0,21,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,GradientPanel,51,0,0,0,12,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,BuyerReservationsPanel,505,0,22,0,110,0,23,0,12,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerStatsPanel,542,0,2,0,112,0,13,0,12,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerReservationsPanel,559,0,24,0,129,0,26,0,14,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,SellerReservationsPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+拾光集市 - 校园二手交易平台,com.campus.market.ui,ProductEditorDialog,928,0,36,0,211,0,32,0,14,0
+拾光集市 - 校园二手交易平台,com.campus.market.exception,PermissionException,0,5,0,0,0,2,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.exception,MarketException,11,7,0,0,4,3,2,1,2,1
+拾光集市 - 校园二手交易平台,com.campus.market.exception,NotFoundException,0,5,0,0,0,2,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.exception,AuthException,0,5,0,0,0,2,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.exception,ConflictException,0,5,0,0,0,2,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.exception,ValidationException,0,5,0,0,0,2,0,1,0,1
+拾光集市 - 校园二手交易平台,com.campus.market.service,Validators,0,105,0,16,0,16,0,12,0,4
+拾光集市 - 校园二手交易平台,com.campus.market.service,ReviewService,74,228,5,15,11,55,9,9,5,3
+拾光集市 - 校园二手交易平台,com.campus.market.service,NotificationService,10,253,4,24,1,60,5,20,1,10
+拾光集市 - 校园二手交易平台,com.campus.market.service,AuthService,47,584,18,54,7,145,19,28,1,10
+拾光集市 - 校园二手交易平台,com.campus.market.service,ReservationService,136,1063,32,52,25,228,34,32,4,20
+拾光集市 - 校园二手交易平台,com.campus.market.service,SchedulerService,48,0,0,0,17,0,5,0,5,0
+拾光集市 - 校园二手交易平台,com.campus.market.service,CatalogService,260,1200,57,99,46,257,59,58,8,31
+拾光集市 - 校园二手交易平台,com.campus.market.service,SessionManager,20,77,3,7,7,21,4,11,2,8
+拾光集市 - 校园二手交易平台,com.campus.market.service,AuditService,12,271,8,30,1,56,8,21,0,10
+拾光集市 - 校园二手交易平台,com.campus.market.service,AccessGuard,20,66,2,6,2,15,4,8,2,6
+拾光集市 - 校园二手交易平台,com.campus.market.service,StatisticsService,7,219,9,27,2,42,9,14,0,5
+拾光集市 - 校园二手交易平台,com.campus.market.service,ReportService,155,683,18,46,25,146,28,28,12,12
+拾光集市 - 校园二手交易平台,com.campus.market.domain,NotificationType,3,46,0,0,1,9,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ReservationStatus,16,56,6,4,2,10,5,5,2,3
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Role,0,35,0,0,0,8,0,3,0,3
+拾光集市 - 校园二手交易平台,com.campus.market.domain,SortOrder,3,32,0,0,1,7,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,AccountStatus,3,25,0,0,1,6,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Session,9,31,0,0,3,11,3,4,3,4
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ReviewTask,12,43,0,0,4,20,4,11,4,11
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Category,12,30,0,0,6,11,3,5,3,5
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Buyer,0,5,0,0,0,3,0,2,0,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Admin,0,5,0,0,0,3,0,2,0,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ProductCondition,3,39,0,0,1,8,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ReportStatus,3,32,0,0,1,7,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ReviewStatus,3,32,0,0,1,7,1,2,1,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,User,64,73,12,0,10,32,12,20,6,20
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Seller,0,5,0,0,0,3,0,2,0,2
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Product,34,143,8,4,4,56,9,35,4,34
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Report,15,71,0,0,5,32,5,18,5,18
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ProductStatus,3,97,2,10,1,15,3,9,1,5
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Reservation,12,108,1,5,4,41,5,27,4,25
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ProductImage,18,18,0,0,8,8,5,3,5,3
+拾光集市 - 校园二手交易平台,com.campus.market.domain,ProductRevision,21,38,0,0,7,19,7,10,7,10
+拾光集市 - 校园二手交易平台,com.campus.market.domain,OperationLog,6,67,0,0,2,30,2,19,2,19
+拾光集市 - 校园二手交易平台,com.campus.market.domain,Notification,12,68,0,2,4,29,4,19,4,18
+拾光集市 - 校园二手交易平台,com.campus.market,App,108,0,10,0,27,0,8,0,3,0
+拾光集市 - 校园二手交易平台,com.campus.market,Marketplace,106,503,5,9,17,90,12,21,8,18
+拾光集市 - 校园二手交易平台,com.campus.market.tools,ScreenshotGenerator,228,0,8,0,50,0,9,0,5,0

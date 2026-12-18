@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UiUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">UiUtils.java</span></div><h1>UiUtils.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.domain.Notification;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.ReportStatus;
+import com.campus.market.domain.ReservationStatus;
+import com.campus.market.domain.ReviewStatus;
+import com.campus.market.exception.MarketException;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Window;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Function;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableColumn;
+
+/** 界面通用工具。 */
+public final class UiUtils {
+
+<span class="nc" id="L25">  private static final DateTimeFormatter DATE_TIME =</span>
+<span class="nc" id="L26">      DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;);</span>
+<span class="nc" id="L27">  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&quot;);</span>
+
+  private UiUtils() {}
+
+  public static void error(Component parent, Throwable throwable) {
+    String message =
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        throwable instanceof MarketException</span>
+<span class="nc" id="L34">            ? throwable.getMessage()</span>
+<span class="nc" id="L35">            : &quot;操作失败：&quot; + throwable.getMessage();</span>
+<span class="nc" id="L36">    JOptionPane.showMessageDialog(parent, message, &quot;提示&quot;, JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L37">  }</span>
+
+  public static void info(Component parent, String message) {
+<span class="nc" id="L40">    JOptionPane.showMessageDialog(parent, message, &quot;提示&quot;, JOptionPane.INFORMATION_MESSAGE);</span>
+<span class="nc" id="L41">  }</span>
+
+  public static boolean confirm(Component parent, String message) {
+<span class="nc bnc" id="L44" title="All 2 branches missed.">    return JOptionPane.showConfirmDialog(</span>
+            parent, message, &quot;请确认&quot;, JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE)
+        == JOptionPane.YES_OPTION;
+  }
+
+  public static String prompt(Component parent, String message) {
+<span class="nc" id="L50">    return JOptionPane.showInputDialog(parent, message, &quot;请输入&quot;, JOptionPane.PLAIN_MESSAGE);</span>
+  }
+
+  public static String dateTime(LocalDateTime value) {
+<span class="nc bnc" id="L54" title="All 2 branches missed.">    return value == null ? &quot;-&quot; : DATE_TIME.format(value);</span>
+  }
+
+  public static String date(LocalDateTime value) {
+<span class="nc bnc" id="L58" title="All 2 branches missed.">    return value == null ? &quot;-&quot; : DATE.format(value);</span>
+  }
+
+  public static String truncated(String value, int max) {
+<span class="nc bnc" id="L62" title="All 2 branches missed.">    if (value == null) {</span>
+<span class="nc" id="L63">      return &quot;&quot;;</span>
+    }
+<span class="nc" id="L65">    String clean = value.replace('\n', ' ');</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">    return clean.length() &lt;= max ? clean : clean.substring(0, max) + &quot;…&quot;;</span>
+  }
+
+  public static JTextArea readOnlyArea(String text, int rows) {
+<span class="nc" id="L70">    JTextArea area = new JTextArea(text);</span>
+<span class="nc" id="L71">    area.setEditable(false);</span>
+<span class="nc" id="L72">    area.setLineWrap(true);</span>
+<span class="nc" id="L73">    area.setWrapStyleWord(true);</span>
+<span class="nc" id="L74">    area.setRows(rows);</span>
+<span class="nc" id="L75">    area.setBackground(new Color(0xF8FBFA));</span>
+<span class="nc" id="L76">    area.setBorder(</span>
+<span class="nc" id="L77">        javax.swing.BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L78">            javax.swing.BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L79">            javax.swing.BorderFactory.createEmptyBorder(8, 10, 8, 10)));</span>
+<span class="nc" id="L80">    area.setCaretPosition(0);</span>
+<span class="nc" id="L81">    return area;</span>
+  }
+
+  public static Color productColor(ProductStatus status) {
+<span class="nc bnc" id="L85" title="All 7 branches missed.">    return switch (status) {</span>
+<span class="nc" id="L86">      case PUBLISHED -&gt; Theme.TEAL;</span>
+<span class="nc" id="L87">      case RESERVED -&gt; Theme.AMBER;</span>
+<span class="nc" id="L88">      case SOLD -&gt; Theme.BLUE;</span>
+<span class="nc" id="L89">      case DRAFT, PENDING_REVIEW -&gt; Theme.MUTED;</span>
+<span class="nc" id="L90">      case REJECTED -&gt; Theme.RED;</span>
+<span class="nc" id="L91">      case OFF_SHELF -&gt; new Color(0x6B7280);</span>
+<span class="nc" id="L92">      case VIOLATED_OFF -&gt; Theme.RED;</span>
+    };
+  }
+
+  public static Color reservationColor(ReservationStatus status) {
+<span class="nc bnc" id="L97" title="All 4 branches missed.">    return switch (status) {</span>
+<span class="nc" id="L98">      case PENDING -&gt; Theme.AMBER;</span>
+<span class="nc" id="L99">      case CONFIRMED -&gt; Theme.TEAL;</span>
+<span class="nc" id="L100">      case COMPLETED -&gt; Theme.BLUE;</span>
+<span class="nc" id="L101">      case CANCELLED, EXPIRED -&gt; Theme.MUTED;</span>
+    };
+  }
+
+  public static Color reportColor(ReportStatus status) {
+<span class="nc bnc" id="L106" title="All 3 branches missed.">    return switch (status) {</span>
+<span class="nc" id="L107">      case PENDING -&gt; Theme.AMBER;</span>
+<span class="nc" id="L108">      case REJECTED -&gt; Theme.MUTED;</span>
+<span class="nc" id="L109">      case CONFIRMED -&gt; Theme.RED;</span>
+    };
+  }
+
+  public static Color reviewColor(ReviewStatus status) {
+<span class="nc bnc" id="L114" title="All 3 branches missed.">    return switch (status) {</span>
+<span class="nc" id="L115">      case PENDING -&gt; Theme.AMBER;</span>
+<span class="nc" id="L116">      case APPROVED -&gt; Theme.TEAL;</span>
+<span class="nc" id="L117">      case REJECTED -&gt; Theme.RED;</span>
+    };
+  }
+
+  public static Color notificationColor(Notification notification) {
+<span class="nc bnc" id="L122" title="All 2 branches missed.">    return notification.isRead() ? Theme.MUTED : Theme.TEAL;</span>
+  }
+
+  /** 为表格列安装按文本着色的渲染器。 */
+  public static void colorColumn(
+      JTable table, int columnIndex, Function&lt;Object, Color&gt; colorFunction) {
+<span class="nc" id="L128">    table</span>
+<span class="nc" id="L129">        .getColumnModel()</span>
+<span class="nc" id="L130">        .getColumn(columnIndex)</span>
+<span class="nc" id="L131">        .setCellRenderer(</span>
+<span class="nc" id="L132">            new DefaultTableCellRenderer() {</span>
+              @Override
+              public Component getTableCellRendererComponent(
+                  JTable table,
+                  Object value,
+                  boolean selected,
+                  boolean focused,
+                  int row,
+                  int column) {
+<span class="nc" id="L141">                Component component =</span>
+<span class="nc" id="L142">                    super.getTableCellRendererComponent(</span>
+                        table, value, selected, focused, row, column);
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                if (!selected) {</span>
+<span class="nc" id="L145">                  component.setForeground(colorFunction.apply(value));</span>
+                }
+<span class="nc" id="L147">                setHorizontalAlignment(SwingConstants.LEFT);</span>
+<span class="nc" id="L148">                return component;</span>
+              }
+            });
+<span class="nc" id="L151">  }</span>
+
+  public static void setColumnWidths(JTable table, int... widths) {
+<span class="nc" id="L154">    for (int index = 0;</span>
+<span class="nc bnc" id="L155" title="All 4 branches missed.">        index &lt; widths.length &amp;&amp; index &lt; table.getColumnModel().getColumnCount();</span>
+<span class="nc" id="L156">        index++) {</span>
+<span class="nc" id="L157">      TableColumn column = table.getColumnModel().getColumn(index);</span>
+<span class="nc" id="L158">      column.setPreferredWidth(widths[index]);</span>
+    }
+<span class="nc" id="L160">  }</span>
+
+  public static Window windowOf(Component component) {
+<span class="nc bnc" id="L163" title="All 2 branches missed.">    if (component instanceof Window window) {</span>
+<span class="nc" id="L164">      return window;</span>
+    }
+<span class="nc" id="L166">    return javax.swing.SwingUtilities.getWindowAncestor(component);</span>
+  }
+
+  public static int selectedModelRow(JTable table) {
+<span class="nc" id="L170">    int viewRow = table.getSelectedRow();</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">    return viewRow &lt; 0 ? -1 : table.convertRowIndexToModel(viewRow);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

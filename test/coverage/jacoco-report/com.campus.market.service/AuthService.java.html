@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.AccountStatus;
+import com.campus.market.domain.Admin;
+import com.campus.market.domain.Buyer;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.Seller;
+import com.campus.market.domain.User;
+import com.campus.market.exception.AuthException;
+import com.campus.market.exception.ConflictException;
+import com.campus.market.exception.ValidationException;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.PasswordHasher;
+import com.campus.market.infrastructure.TimeProvider;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** 认证与账号服务。负责注册、登录、连续失败锁定和会话创建。 */
+public final class AuthService {
+
+<span class="fc" id="L24">  private static final Pattern PHONE = Pattern.compile(&quot;^1[3-9]\\d{9}$&quot;);</span>
+<span class="fc" id="L25">  private static final Pattern EMAIL =</span>
+<span class="fc" id="L26">      Pattern.compile(&quot;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;);</span>
+<span class="fc" id="L27">  private static final Pattern USERNAME = Pattern.compile(&quot;^[\\p{L}\\p{N}_]+$&quot;);</span>
+<span class="fc" id="L28">  private static final Pattern LETTER = Pattern.compile(&quot;[A-Za-z]&quot;);</span>
+<span class="fc" id="L29">  private static final Pattern DIGIT = Pattern.compile(&quot;\\d&quot;);</span>
+  private static final int MAX_FAILED_ATTEMPTS = 5;
+<span class="fc" id="L31">  private static final Duration LOCK_DURATION = Duration.ofMinutes(30);</span>
+<span class="fc" id="L32">  private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern(&quot;HH:mm&quot;);</span>
+
+  private final MarketData data;
+  private final TimeProvider time;
+  private final PasswordHasher hasher;
+  private final SessionManager sessions;
+  private final AuditService audit;
+
+  public AuthService(
+      MarketData data,
+      TimeProvider time,
+      PasswordHasher hasher,
+      SessionManager sessions,
+<span class="fc" id="L45">      AuditService audit) {</span>
+<span class="fc" id="L46">    this.data = data;</span>
+<span class="fc" id="L47">    this.time = time;</span>
+<span class="fc" id="L48">    this.hasher = hasher;</span>
+<span class="fc" id="L49">    this.sessions = sessions;</span>
+<span class="fc" id="L50">    this.audit = audit;</span>
+<span class="fc" id="L51">  }</span>
+
+  /** 注册买家或卖家账号。管理员账号不能通过注册创建。 */
+  public User register(String username, String phone, String email, String rawPassword, Role role) {
+<span class="fc bfc" id="L55" title="All 4 branches covered.">    if (role != Role.BUYER &amp;&amp; role != Role.SELLER) {</span>
+<span class="fc" id="L56">      throw new ValidationException(&quot;只能注册买家或卖家账号，管理员账号由平台预置&quot;);</span>
+    }
+<span class="fc" id="L58">    String cleanUsername = validateUsername(username);</span>
+<span class="fc" id="L59">    String cleanPhone = validatePhone(phone);</span>
+<span class="fc" id="L60">    String cleanEmail = validateEmail(email);</span>
+<span class="fc" id="L61">    validatePassword(rawPassword);</span>
+<span class="fc" id="L62">    synchronized (data) {</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">      if (data.findByUsername(cleanUsername).isPresent()) {</span>
+<span class="fc" id="L64">        throw new ConflictException(&quot;用户名已被使用，请更换后重试&quot;);</span>
+      }
+<span class="fc bfc" id="L66" title="All 2 branches covered.">      if (data.findByPhone(cleanPhone).isPresent()) {</span>
+<span class="fc" id="L67">        throw new ConflictException(&quot;手机号已被注册，请更换或直接登录&quot;);</span>
+      }
+<span class="fc bfc" id="L69" title="All 2 branches covered.">      if (data.findByEmail(cleanEmail).isPresent()) {</span>
+<span class="fc" id="L70">        throw new ConflictException(&quot;邮箱已被注册，请更换或直接登录&quot;);</span>
+      }
+<span class="fc bfc" id="L72" title="All 2 branches covered.">      User user = role == Role.SELLER ? new Seller() : new Buyer();</span>
+<span class="fc" id="L73">      user.setUserId(data.nextId(&quot;user&quot;));</span>
+<span class="fc" id="L74">      user.setUsername(cleanUsername);</span>
+<span class="fc" id="L75">      user.setPhone(cleanPhone);</span>
+<span class="fc" id="L76">      user.setEmail(cleanEmail);</span>
+<span class="fc" id="L77">      user.setPasswordHash(hasher.hash(rawPassword));</span>
+<span class="fc" id="L78">      user.setStatus(AccountStatus.ACTIVE);</span>
+<span class="fc" id="L79">      user.setCreatedAt(time.now());</span>
+<span class="fc" id="L80">      data.getUsers().add(user);</span>
+<span class="fc" id="L81">      data.save();</span>
+<span class="fc" id="L82">      audit.record(</span>
+<span class="fc" id="L83">          user.getUserId(),</span>
+<span class="fc" id="L84">          user.getUsername(),</span>
+<span class="fc" id="L85">          user.getRole(),</span>
+          &quot;USER&quot;,
+<span class="fc" id="L87">          user.getUserId(),</span>
+          &quot;REGISTER&quot;,
+          &quot;SUCCESS&quot;,
+<span class="fc" id="L90">          &quot;注册&quot; + role.label() + &quot;账号&quot;);</span>
+<span class="fc" id="L91">      return user;</span>
+    }
+  }
+
+  /** 仅用于首次启动初始化或测试夹具创建预置管理员。 */
+  public User createPresetAdmin(String username, String phone, String email, String rawPassword) {
+<span class="fc" id="L97">    String cleanUsername = validateUsername(username);</span>
+<span class="fc" id="L98">    String cleanPhone = validatePhone(phone);</span>
+<span class="fc" id="L99">    String cleanEmail = validateEmail(email);</span>
+<span class="fc" id="L100">    validatePassword(rawPassword);</span>
+<span class="fc" id="L101">    synchronized (data) {</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">      if (data.findByUsername(cleanUsername).isPresent()</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">          || data.findByPhone(cleanPhone).isPresent()</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">          || data.findByEmail(cleanEmail).isPresent()) {</span>
+<span class="nc" id="L105">        throw new ConflictException(&quot;管理员账号与已有账号冲突&quot;);</span>
+      }
+<span class="fc" id="L107">      Admin admin = new Admin();</span>
+<span class="fc" id="L108">      admin.setUserId(data.nextId(&quot;user&quot;));</span>
+<span class="fc" id="L109">      admin.setUsername(cleanUsername);</span>
+<span class="fc" id="L110">      admin.setPhone(cleanPhone);</span>
+<span class="fc" id="L111">      admin.setEmail(cleanEmail);</span>
+<span class="fc" id="L112">      admin.setPasswordHash(hasher.hash(rawPassword));</span>
+<span class="fc" id="L113">      admin.setStatus(AccountStatus.ACTIVE);</span>
+<span class="fc" id="L114">      admin.setCreatedAt(time.now());</span>
+<span class="fc" id="L115">      data.getUsers().add(admin);</span>
+<span class="fc" id="L116">      data.save();</span>
+<span class="fc" id="L117">      audit.record(</span>
+<span class="fc" id="L118">          admin.getUserId(),</span>
+<span class="fc" id="L119">          admin.getUsername(),</span>
+          Role.ADMIN,
+          &quot;USER&quot;,
+<span class="fc" id="L122">          admin.getUserId(),</span>
+          &quot;CREATE_ADMIN&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;初始化平台管理员账号&quot;);
+<span class="fc" id="L126">      return admin;</span>
+    }
+  }
+
+  /** 使用用户名或手机号登录。连续 5 次密码错误后锁定 30 分钟。 */
+  public User login(String account, String rawPassword) {
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">    String cleanAccount = account == null ? &quot;&quot; : account.trim();</span>
+<span class="pc bpc" id="L133" title="3 of 6 branches missed.">    if (cleanAccount.isEmpty() || rawPassword == null || rawPassword.isEmpty()) {</span>
+<span class="nc" id="L134">      throw new ValidationException(&quot;请输入用户名/手机号和密码&quot;);</span>
+    }
+<span class="fc" id="L136">    synchronized (data) {</span>
+<span class="fc" id="L137">      User user = data.findByAccount(cleanAccount).orElse(null);</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">      if (user == null) {</span>
+<span class="nc" id="L139">        audit.record(0L, cleanAccount, null, &quot;USER&quot;, 0L, &quot;LOGIN&quot;, &quot;FAILED&quot;, &quot;账号不存在&quot;);</span>
+<span class="nc" id="L140">        throw new AuthException(&quot;账号或密码错误&quot;);</span>
+      }
+<span class="fc bfc" id="L142" title="All 2 branches covered.">      if (user.getStatus() != AccountStatus.ACTIVE) {</span>
+<span class="fc" id="L143">        audit.record(</span>
+<span class="fc" id="L144">            user.getUserId(),</span>
+<span class="fc" id="L145">            user.getUsername(),</span>
+<span class="fc" id="L146">            user.getRole(),</span>
+            &quot;USER&quot;,
+<span class="fc" id="L148">            user.getUserId(),</span>
+            &quot;LOGIN&quot;,
+            &quot;FAILED&quot;,
+            &quot;账号已停用&quot;);
+<span class="fc" id="L152">        throw new AuthException(&quot;账号已被停用，请联系管理员&quot;);</span>
+      }
+<span class="fc" id="L154">      LocalDateTime now = time.now();</span>
+<span class="fc bfc" id="L155" title="All 4 branches covered.">      if (user.getLockUntil() != null &amp;&amp; user.getLockUntil().isAfter(now)) {</span>
+<span class="fc" id="L156">        audit.record(</span>
+<span class="fc" id="L157">            user.getUserId(),</span>
+<span class="fc" id="L158">            user.getUsername(),</span>
+<span class="fc" id="L159">            user.getRole(),</span>
+            &quot;USER&quot;,
+<span class="fc" id="L161">            user.getUserId(),</span>
+            &quot;LOGIN&quot;,
+            &quot;FAILED&quot;,
+            &quot;账号处于锁定期&quot;);
+<span class="fc" id="L165">        throw new AuthException(&quot;账号已锁定，请在 &quot; + TIME_FORMAT.format(user.getLockUntil()) + &quot; 后重试&quot;);</span>
+      }
+<span class="fc bfc" id="L167" title="All 2 branches covered.">      if (user.getLockUntil() != null) {</span>
+<span class="fc" id="L168">        user.setLockUntil(null);</span>
+<span class="fc" id="L169">        user.setFailedLoginAttempts(0);</span>
+      }
+<span class="fc bfc" id="L171" title="All 2 branches covered.">      if (!hasher.matches(rawPassword, user.getPasswordHash())) {</span>
+<span class="fc" id="L172">        user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);</span>
+<span class="fc" id="L173">        String detail = &quot;密码错误，第 &quot; + user.getFailedLoginAttempts() + &quot; 次失败&quot;;</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        if (user.getFailedLoginAttempts() &gt;= MAX_FAILED_ATTEMPTS) {</span>
+<span class="fc" id="L175">          user.setLockUntil(now.plus(LOCK_DURATION));</span>
+<span class="fc" id="L176">          detail = &quot;连续 5 次密码错误，账号锁定 30 分钟&quot;;</span>
+        }
+<span class="fc" id="L178">        data.save();</span>
+<span class="fc" id="L179">        audit.record(</span>
+<span class="fc" id="L180">            user.getUserId(),</span>
+<span class="fc" id="L181">            user.getUsername(),</span>
+<span class="fc" id="L182">            user.getRole(),</span>
+            &quot;USER&quot;,
+<span class="fc" id="L184">            user.getUserId(),</span>
+            &quot;LOGIN&quot;,
+            &quot;FAILED&quot;,
+            detail);
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (user.getLockUntil() != null) {</span>
+<span class="fc" id="L189">          throw new AuthException(&quot;连续 5 次密码错误，账号已锁定 30 分钟&quot;);</span>
+        }
+<span class="fc" id="L191">        throw new AuthException(</span>
+<span class="fc" id="L192">            &quot;账号或密码错误，还可尝试 &quot; + (MAX_FAILED_ATTEMPTS - user.getFailedLoginAttempts()) + &quot; 次&quot;);</span>
+      }
+<span class="fc" id="L194">      user.setFailedLoginAttempts(0);</span>
+<span class="fc" id="L195">      user.setLockUntil(null);</span>
+<span class="fc" id="L196">      user.setLastLoginAt(now);</span>
+<span class="fc" id="L197">      sessions.start(user);</span>
+<span class="fc" id="L198">      data.save();</span>
+<span class="fc" id="L199">      audit.record(</span>
+<span class="fc" id="L200">          user.getUserId(),</span>
+<span class="fc" id="L201">          user.getUsername(),</span>
+<span class="fc" id="L202">          user.getRole(),</span>
+          &quot;USER&quot;,
+<span class="fc" id="L204">          user.getUserId(),</span>
+          &quot;LOGIN&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;登录成功&quot;);
+<span class="fc" id="L208">      return user;</span>
+    }
+  }
+
+  public void logout(long userId) {
+<span class="fc" id="L213">    User user = data.findUser(userId).orElse(null);</span>
+<span class="fc" id="L214">    sessions.logout();</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">    if (user != null) {</span>
+<span class="fc" id="L216">      audit.record(</span>
+<span class="fc" id="L217">          user.getUserId(),</span>
+<span class="fc" id="L218">          user.getUsername(),</span>
+<span class="fc" id="L219">          user.getRole(),</span>
+          &quot;USER&quot;,
+<span class="fc" id="L221">          user.getUserId(),</span>
+          &quot;LOGOUT&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;退出登录&quot;);
+    }
+<span class="fc" id="L226">  }</span>
+
+  public SessionManager sessions() {
+<span class="nc" id="L229">    return sessions;</span>
+  }
+
+  private static String validateUsername(String username) {
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">    String value = username == null ? &quot;&quot; : username.trim();</span>
+<span class="fc" id="L234">    int length = value.codePointCount(0, value.length());</span>
+<span class="pc bpc" id="L235" title="1 of 4 branches missed.">    if (length &lt; 3 || length &gt; 20) {</span>
+<span class="fc" id="L236">      throw new ValidationException(&quot;用户名长度应为 3 至 20 个字符&quot;);</span>
+    }
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">    if (!USERNAME.matcher(value).matches()) {</span>
+<span class="nc" id="L239">      throw new ValidationException(&quot;用户名只能包含中文、字母、数字和下划线&quot;);</span>
+    }
+<span class="fc" id="L241">    return value;</span>
+  }
+
+  private static String validatePhone(String phone) {
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">    String value = phone == null ? &quot;&quot; : phone.trim();</span>
+<span class="fc bfc" id="L246" title="All 2 branches covered.">    if (!PHONE.matcher(value).matches()) {</span>
+<span class="fc" id="L247">      throw new ValidationException(&quot;手机号应为 11 位数字并以 1 开头，请检查后重试&quot;);</span>
+    }
+<span class="fc" id="L249">    return value;</span>
+  }
+
+  private static String validateEmail(String email) {
+<span class="pc bpc" id="L253" title="1 of 2 branches missed.">    String value = email == null ? &quot;&quot; : email.trim().toLowerCase(Locale.ROOT);</span>
+<span class="pc bpc" id="L254" title="1 of 4 branches missed.">    if (value.length() &gt; 80 || !EMAIL.matcher(value).matches()) {</span>
+<span class="fc" id="L255">      throw new ValidationException(&quot;邮箱格式不正确，请填写有效的邮箱地址&quot;);</span>
+    }
+<span class="fc" id="L257">    return value;</span>
+  }
+
+  private static void validatePassword(String rawPassword) {
+<span class="pc bpc" id="L261" title="3 of 6 branches missed.">    if (rawPassword == null || rawPassword.length() &lt; 8 || rawPassword.length() &gt; 64) {</span>
+<span class="nc" id="L262">      throw new ValidationException(&quot;密码长度应为 8 至 64 位&quot;);</span>
+    }
+<span class="fc bfc" id="L264" title="All 4 branches covered.">    if (!LETTER.matcher(rawPassword).find() || !DIGIT.matcher(rawPassword).find()) {</span>
+<span class="fc" id="L265">      throw new ValidationException(&quot;密码必须同时包含字母和数字&quot;);</span>
+    }
+<span class="fc" id="L267">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

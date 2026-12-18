@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">RegisterPanel.java</span></div><h1>RegisterPanel.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import com.campus.market.Marketplace;
+import com.campus.market.domain.Role;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+
+/** 注册界面。 */
+public final class RegisterPanel extends JPanel {
+
+  private final MainFrame frame;
+  private final Marketplace market;
+<span class="nc" id="L23">  private final JTextField usernameField = Theme.textField(22);</span>
+<span class="nc" id="L24">  private final JTextField phoneField = Theme.textField(22);</span>
+<span class="nc" id="L25">  private final JTextField emailField = Theme.textField(22);</span>
+<span class="nc" id="L26">  private final JPasswordField passwordField = new JPasswordField(22);</span>
+<span class="nc" id="L27">  private final JPasswordField confirmField = new JPasswordField(22);</span>
+<span class="nc" id="L28">  private final JComboBox&lt;String&gt; roleBox = new JComboBox&lt;&gt;(new String[] {&quot;买家&quot;, &quot;卖家&quot;});</span>
+
+<span class="nc" id="L30">  public RegisterPanel(MainFrame frame, Marketplace market) {</span>
+<span class="nc" id="L31">    this.frame = frame;</span>
+<span class="nc" id="L32">    this.market = market;</span>
+<span class="nc" id="L33">    setLayout(new BorderLayout());</span>
+<span class="nc" id="L34">    setBackground(Theme.BG);</span>
+<span class="nc" id="L35">    add(header(), BorderLayout.NORTH);</span>
+<span class="nc" id="L36">    add(form(), BorderLayout.CENTER);</span>
+<span class="nc" id="L37">  }</span>
+
+  private JPanel header() {
+<span class="nc" id="L40">    JPanel panel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L41">    panel.setBackground(Theme.BG);</span>
+<span class="nc" id="L42">    panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(28, 48, 10, 48));</span>
+<span class="nc" id="L43">    JLabel title = Theme.title(&quot;创建校园账号&quot;, 28);</span>
+<span class="nc" id="L44">    panel.add(title, BorderLayout.WEST);</span>
+<span class="nc" id="L45">    JButton back = Theme.secondary(&quot;返回登录&quot;);</span>
+<span class="nc" id="L46">    back.addActionListener(event -&gt; frame.showLogin());</span>
+<span class="nc" id="L47">    panel.add(back, BorderLayout.EAST);</span>
+<span class="nc" id="L48">    return panel;</span>
+  }
+
+  private JPanel form() {
+<span class="nc" id="L52">    JPanel wrapper = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L53">    wrapper.setBackground(Theme.BG);</span>
+<span class="nc" id="L54">    JPanel card = Theme.card();</span>
+<span class="nc" id="L55">    card.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L56">    card.setPreferredSize(new Dimension(560, 560));</span>
+<span class="nc" id="L57">    GridBagConstraints constraints = new GridBagConstraints();</span>
+<span class="nc" id="L58">    constraints.gridx = 0;</span>
+<span class="nc" id="L59">    constraints.gridy = 0;</span>
+<span class="nc" id="L60">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L61">    constraints.anchor = GridBagConstraints.WEST;</span>
+<span class="nc" id="L62">    constraints.insets = new Insets(2, 4, 2, 4);</span>
+<span class="nc" id="L63">    card.add(Theme.muted(&quot;注册后可在买家或卖家身份下使用平台；管理员账号由平台预置。&quot;), constraints);</span>
+
+<span class="nc" id="L65">    constraints.gridy++;</span>
+<span class="nc" id="L66">    constraints.insets = new Insets(16, 4, 16, 4);</span>
+<span class="nc" id="L67">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L68">    card.add(separator(), constraints);</span>
+
+<span class="nc" id="L70">    addField(card, constraints, &quot;用户名&quot;, usernameField, &quot;3-20 个字符，支持中文、字母、数字和下划线&quot;);</span>
+<span class="nc" id="L71">    addField(card, constraints, &quot;手机号&quot;, phoneField, &quot;11 位手机号，用于登录和联系&quot;);</span>
+<span class="nc" id="L72">    addField(card, constraints, &quot;邮箱&quot;, emailField, &quot;用于找回账号，不会公开展示&quot;);</span>
+<span class="nc" id="L73">    addField(card, constraints, &quot;密码&quot;, passwordField, &quot;至少 8 位，必须同时包含字母和数字&quot;);</span>
+<span class="nc" id="L74">    addField(card, constraints, &quot;确认密码&quot;, confirmField, &quot;请再次输入密码&quot;);</span>
+
+<span class="nc" id="L76">    constraints.gridy++;</span>
+<span class="nc" id="L77">    constraints.gridwidth = 1;</span>
+<span class="nc" id="L78">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L79">    constraints.insets = new Insets(6, 4, 6, 4);</span>
+<span class="nc" id="L80">    card.add(fieldLabel(&quot;注册身份&quot;), constraints);</span>
+<span class="nc" id="L81">    constraints.gridx = 1;</span>
+<span class="nc" id="L82">    roleBox.setPreferredSize(new Dimension(320, 36));</span>
+<span class="nc" id="L83">    card.add(roleBox, constraints);</span>
+
+<span class="nc" id="L85">    constraints.gridx = 0;</span>
+<span class="nc" id="L86">    constraints.gridy++;</span>
+<span class="nc" id="L87">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L88">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L89">    constraints.insets = new Insets(22, 4, 4, 4);</span>
+<span class="nc" id="L90">    JButton submit = Theme.primary(&quot;注册账号&quot;);</span>
+<span class="nc" id="L91">    submit.setPreferredSize(new Dimension(320, 42));</span>
+<span class="nc" id="L92">    submit.addActionListener(event -&gt; submit());</span>
+<span class="nc" id="L93">    card.add(submit, constraints);</span>
+
+<span class="nc" id="L95">    wrapper.add(card);</span>
+<span class="nc" id="L96">    return wrapper;</span>
+  }
+
+  private void addField(
+      JPanel card,
+      GridBagConstraints constraints,
+      String label,
+      javax.swing.JComponent field,
+      String hint) {
+<span class="nc" id="L105">    constraints.gridx = 0;</span>
+<span class="nc" id="L106">    constraints.gridy++;</span>
+<span class="nc" id="L107">    constraints.gridwidth = 1;</span>
+<span class="nc" id="L108">    constraints.fill = GridBagConstraints.NONE;</span>
+<span class="nc" id="L109">    constraints.insets = new Insets(4, 4, 4, 12);</span>
+<span class="nc" id="L110">    card.add(fieldLabel(label), constraints);</span>
+
+<span class="nc" id="L112">    constraints.gridx = 1;</span>
+<span class="nc" id="L113">    constraints.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="nc" id="L114">    constraints.insets = new Insets(4, 4, 4, 4);</span>
+<span class="nc" id="L115">    field.setPreferredSize(new Dimension(320, 36));</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">    if (field instanceof JPasswordField password) {</span>
+<span class="nc" id="L117">      password.setBorder(</span>
+<span class="nc" id="L118">          javax.swing.BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L119">              javax.swing.BorderFactory.createLineBorder(Theme.BORDER),</span>
+<span class="nc" id="L120">              javax.swing.BorderFactory.createEmptyBorder(7, 10, 7, 10)));</span>
+    }
+<span class="nc" id="L122">    card.add(field, constraints);</span>
+
+<span class="nc" id="L124">    constraints.gridx = 0;</span>
+<span class="nc" id="L125">    constraints.gridy++;</span>
+<span class="nc" id="L126">    constraints.gridwidth = 2;</span>
+<span class="nc" id="L127">    constraints.insets = new Insets(0, 4, 10, 4);</span>
+<span class="nc" id="L128">    JLabel hintLabel = Theme.muted(hint);</span>
+<span class="nc" id="L129">    hintLabel.setFont(Theme.font(Font.PLAIN, 11));</span>
+<span class="nc" id="L130">    card.add(hintLabel, constraints);</span>
+<span class="nc" id="L131">  }</span>
+
+  private JLabel fieldLabel(String text) {
+<span class="nc" id="L134">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L135">    label.setFont(Theme.font(Font.BOLD, 13));</span>
+<span class="nc" id="L136">    label.setForeground(Theme.INK);</span>
+<span class="nc" id="L137">    return label;</span>
+  }
+
+  private JPanel separator() {
+<span class="nc" id="L141">    JPanel panel = new JPanel();</span>
+<span class="nc" id="L142">    panel.setBackground(Theme.BORDER);</span>
+<span class="nc" id="L143">    panel.setPreferredSize(new Dimension(1, 1));</span>
+<span class="nc" id="L144">    return panel;</span>
+  }
+
+  private void submit() {
+<span class="nc" id="L148">    String password = new String(passwordField.getPassword());</span>
+<span class="nc" id="L149">    String confirm = new String(confirmField.getPassword());</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">    if (!password.equals(confirm)) {</span>
+<span class="nc" id="L151">      UiUtils.info(this, &quot;两次输入的密码不一致，请重新输入&quot;);</span>
+<span class="nc" id="L152">      return;</span>
+    }
+<span class="nc bnc" id="L154" title="All 2 branches missed.">    Role role = roleBox.getSelectedIndex() == 1 ? Role.SELLER : Role.BUYER;</span>
+    try {
+<span class="nc" id="L156">      market.register(</span>
+<span class="nc" id="L157">          usernameField.getText(), phoneField.getText(), emailField.getText(), password, role);</span>
+<span class="nc" id="L158">      UiUtils.info(this, &quot;注册成功，请使用新账号登录&quot;);</span>
+<span class="nc" id="L159">      clear();</span>
+<span class="nc" id="L160">      frame.showLogin();</span>
+<span class="nc" id="L161">    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L162">      UiUtils.error(this, ex);</span>
+<span class="nc" id="L163">    }</span>
+<span class="nc" id="L164">  }</span>
+
+  private void clear() {
+<span class="nc" id="L167">    usernameField.setText(&quot;&quot;);</span>
+<span class="nc" id="L168">    phoneField.setText(&quot;&quot;);</span>
+<span class="nc" id="L169">    emailField.setText(&quot;&quot;);</span>
+<span class="nc" id="L170">    passwordField.setText(&quot;&quot;);</span>
+<span class="nc" id="L171">    confirmField.setText(&quot;&quot;);</span>
+<span class="nc" id="L172">    roleBox.setSelectedIndex(0);</span>
+<span class="nc" id="L173">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

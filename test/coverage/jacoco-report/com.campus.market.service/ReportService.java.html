@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.service</a> &gt; <span class="el_source">ReportService.java</span></div><h1>ReportService.java</h1><pre class="source lang-java linenums">package com.campus.market.service;
+
+import com.campus.market.domain.NotificationType;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductStatus;
+import com.campus.market.domain.Report;
+import com.campus.market.domain.ReportStatus;
+import com.campus.market.domain.Reservation;
+import com.campus.market.domain.ReviewStatus;
+import com.campus.market.domain.ReviewTask;
+import com.campus.market.domain.Role;
+import com.campus.market.domain.User;
+import com.campus.market.exception.ConflictException;
+import com.campus.market.exception.NotFoundException;
+import com.campus.market.exception.PermissionException;
+import com.campus.market.exception.ValidationException;
+import com.campus.market.infrastructure.MarketData;
+import com.campus.market.infrastructure.TimeProvider;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+/** 举报与违规处置服务。 */
+public final class ReportService {
+
+<span class="fc" id="L28">  private static final Duration REPORT_DEDUPLICATION_WINDOW = Duration.ofHours(24);</span>
+
+  private final MarketData data;
+  private final TimeProvider time;
+  private final AccessGuard guard;
+  private final NotificationService notifications;
+  private final AuditService audit;
+  private final ReservationService reservations;
+
+  public ReportService(
+      MarketData data,
+      TimeProvider time,
+      AccessGuard guard,
+      NotificationService notifications,
+      AuditService audit,
+<span class="fc" id="L43">      ReservationService reservations) {</span>
+<span class="fc" id="L44">    this.data = data;</span>
+<span class="fc" id="L45">    this.time = time;</span>
+<span class="fc" id="L46">    this.guard = guard;</span>
+<span class="fc" id="L47">    this.notifications = notifications;</span>
+<span class="fc" id="L48">    this.audit = audit;</span>
+<span class="fc" id="L49">    this.reservations = reservations;</span>
+<span class="fc" id="L50">  }</span>
+
+  /** 买家或卖家举报商品。同一举报人 24 小时内相同说明的重复举报返回原记录。 */
+  public Report submit(long reporterId, long productId, String reason, String detail) {
+<span class="fc" id="L54">    synchronized (data) {</span>
+<span class="fc" id="L55">      final User reporter = guard.requireRole(reporterId, Role.BUYER, Role.SELLER);</span>
+<span class="fc" id="L56">      Product product =</span>
+<span class="pc" id="L57">          data.findProduct(productId).orElseThrow(() -&gt; new NotFoundException(&quot;举报的商品不存在&quot;));</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">      if (product.getSellerId() == reporterId) {</span>
+<span class="fc" id="L59">        throw new PermissionException(&quot;不能举报自己发布的商品&quot;);</span>
+      }
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">      if (product.isViolationFlag()) {</span>
+<span class="nc" id="L62">        throw new ConflictException(&quot;该商品已被确认违规并隐藏&quot;);</span>
+      }
+<span class="fc bfc" id="L64" title="All 2 branches covered.">      if (product.getStatus() != ProductStatus.PUBLISHED</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">          &amp;&amp; product.getStatus() != ProductStatus.RESERVED</span>
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">          &amp;&amp; product.getStatus() != ProductStatus.SOLD) {</span>
+<span class="nc" id="L67">        throw new ConflictException(&quot;当前商品状态不支持举报&quot;);</span>
+      }
+<span class="fc" id="L69">      final String cleanReason = Validators.requireText(reason, &quot;举报原因&quot;, 2, 50);</span>
+<span class="fc" id="L70">      String cleanDetail = Validators.requireText(detail, &quot;举报说明&quot;, 5, 500);</span>
+<span class="fc" id="L71">      LocalDateTime now = time.now();</span>
+<span class="fc" id="L72">      Optional&lt;Report&gt; sameProduct =</span>
+<span class="fc" id="L73">          data.getReports().stream()</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">              .filter(report -&gt; report.getProductId() == productId)</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">              .filter(report -&gt; report.getReporterId() == reporterId)</span>
+<span class="fc" id="L76">              .filter(</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">                  report -&gt; !report.getCreatedAt().isBefore(now.minus(REPORT_DEDUPLICATION_WINDOW)))</span>
+<span class="fc" id="L78">              .findFirst();</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">      if (sameProduct.isPresent()) {</span>
+<span class="fc" id="L80">        Report existing = sameProduct.get();</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        if (existing.getStatus() == ReportStatus.PENDING</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            || existing.getDetail().equals(cleanDetail)) {</span>
+<span class="fc" id="L83">          return existing;</span>
+        }
+      }
+<span class="fc" id="L86">      Report report = new Report();</span>
+<span class="fc" id="L87">      report.setReportId(data.nextId(&quot;report&quot;));</span>
+<span class="fc" id="L88">      report.setProductId(productId);</span>
+<span class="fc" id="L89">      report.setReporterId(reporterId);</span>
+<span class="fc" id="L90">      report.setReason(cleanReason);</span>
+<span class="fc" id="L91">      report.setDetail(cleanDetail);</span>
+<span class="fc" id="L92">      report.setStatus(ReportStatus.PENDING);</span>
+<span class="fc" id="L93">      report.setVersion(1);</span>
+<span class="fc" id="L94">      report.setCreatedAt(now);</span>
+<span class="fc" id="L95">      data.getReports().add(report);</span>
+<span class="fc" id="L96">      data.save();</span>
+<span class="fc" id="L97">      audit.record(</span>
+          reporterId,
+<span class="fc" id="L99">          reporter.getUsername(),</span>
+<span class="fc" id="L100">          reporter.getRole(),</span>
+          &quot;REPORT&quot;,
+<span class="fc" id="L102">          report.getReportId(),</span>
+          &quot;SUBMIT_REPORT&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;举报商品 &quot; + productId + &quot;，原因：&quot; + cleanReason);
+<span class="fc" id="L106">      return report;</span>
+    }
+  }
+
+  public List&lt;Report&gt; pendingReports(long adminId) {
+<span class="fc" id="L111">    synchronized (data) {</span>
+<span class="fc" id="L112">      guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="fc" id="L113">      return data.getReports().stream()</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">          .filter(report -&gt; report.getStatus() == ReportStatus.PENDING)</span>
+<span class="fc" id="L115">          .sorted(Comparator.comparing(Report::getCreatedAt).thenComparingLong(Report::getReportId))</span>
+<span class="fc" id="L116">          .toList();</span>
+    }
+  }
+
+  public List&lt;Report&gt; allReports(long adminId) {
+<span class="nc" id="L121">    synchronized (data) {</span>
+<span class="nc" id="L122">      guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="nc" id="L123">      return data.getReports().stream()</span>
+<span class="nc" id="L124">          .sorted(</span>
+<span class="nc" id="L125">              Comparator.comparing(Report::getCreatedAt)</span>
+<span class="nc" id="L126">                  .thenComparingLong(Report::getReportId)</span>
+<span class="nc" id="L127">                  .reversed())</span>
+<span class="nc" id="L128">          .toList();</span>
+    }
+  }
+
+  public List&lt;Report&gt; reportsForProduct(long productId) {
+<span class="nc" id="L133">    synchronized (data) {</span>
+<span class="nc" id="L134">      return data.getReports().stream()</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">          .filter(report -&gt; report.getProductId() == productId)</span>
+<span class="nc" id="L136">          .toList();</span>
+    }
+  }
+
+  /** 管理员处理举报。确认违规时，未售出商品转为违规下架并取消有效预约；已售出商品仅增加违规标记。 */
+  public Report handle(
+      long adminId, long reportId, ReportStatus decision, String note, int reportVersion) {
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">    if (decision != ReportStatus.REJECTED &amp;&amp; decision != ReportStatus.CONFIRMED) {</span>
+<span class="nc" id="L144">      throw new ValidationException(&quot;处理结论只能是驳回或确认违规&quot;);</span>
+    }
+<span class="fc" id="L146">    synchronized (data) {</span>
+<span class="fc" id="L147">      final User admin = guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="pc" id="L148">      Report report = data.findReport(reportId).orElseThrow(() -&gt; new NotFoundException(&quot;举报不存在&quot;));</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">      if (report.getStatus() != ReportStatus.PENDING) {</span>
+<span class="fc" id="L150">        throw new ConflictException(&quot;该举报已处理，请刷新列表&quot;);</span>
+      }
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">      if (report.getVersion() != reportVersion) {</span>
+<span class="nc" id="L153">        throw new ConflictException(&quot;举报记录已被其他管理员处理，请刷新后重试&quot;);</span>
+      }
+<span class="fc" id="L155">      final Product product =</span>
+<span class="fc" id="L156">          data.findProduct(report.getProductId())</span>
+<span class="pc" id="L157">              .orElseThrow(() -&gt; new NotFoundException(&quot;举报关联的商品不存在&quot;));</span>
+<span class="fc" id="L158">      String cleanNote = Validators.optionalText(note, &quot;处理说明&quot;, 200);</span>
+<span class="fc" id="L159">      report.setStatus(decision);</span>
+<span class="fc" id="L160">      report.setHandlerId(adminId);</span>
+<span class="fc" id="L161">      report.setHandleNote(cleanNote);</span>
+<span class="fc" id="L162">      report.setHandledAt(time.now());</span>
+<span class="fc" id="L163">      report.setVersion(report.getVersion() + 1);</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">      if (decision == ReportStatus.REJECTED) {</span>
+<span class="fc" id="L165">        notifications.notify(</span>
+<span class="fc" id="L166">            report.getReporterId(),</span>
+            NotificationType.REPORT,
+            &quot;举报已驳回&quot;,
+<span class="fc" id="L169">            &quot;你对商品《&quot; + product.getTitle() + &quot;》的举报经核实不成立。&quot;,</span>
+            &quot;REPORT&quot;,
+            reportId,
+            &quot;REPORT_REJECTED:&quot; + reportId);
+<span class="fc" id="L173">        audit.record(</span>
+            adminId,
+<span class="fc" id="L175">            admin.getUsername(),</span>
+            Role.ADMIN,
+            &quot;REPORT&quot;,
+            reportId,
+            &quot;REJECT_REPORT&quot;,
+            &quot;SUCCESS&quot;,
+            &quot;驳回举报：&quot; + cleanNote);
+      } else {
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        boolean sold = product.getStatus() == ProductStatus.SOLD;</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (sold) {</span>
+<span class="fc" id="L185">          product.setViolationFlag(true);</span>
+<span class="fc" id="L186">          product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L187">          product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L188">          notifications.notify(</span>
+<span class="fc" id="L189">              product.getSellerId(),</span>
+              NotificationType.REPORT,
+              &quot;已售出商品被确认违规&quot;,
+<span class="fc" id="L192">              &quot;商品《&quot; + product.getTitle() + &quot;》被确认违规，已从前台隐藏；交易状态保持已售出。&quot;,</span>
+              &quot;PRODUCT&quot;,
+<span class="fc" id="L194">              product.getProductId(),</span>
+<span class="fc" id="L195">              &quot;SOLD_VIOLATION:&quot; + product.getProductId());</span>
+        } else {
+<span class="fc" id="L197">          product.setStatus(ProductStatus.VIOLATED_OFF);</span>
+<span class="fc" id="L198">          product.setViolationFlag(true);</span>
+<span class="fc" id="L199">          product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L200">          product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L201">          data.activeReservationForProduct(product.getProductId())</span>
+<span class="fc" id="L202">              .ifPresent(</span>
+                  reservation -&gt;
+<span class="fc" id="L204">                      reservations.cancelForViolation(</span>
+<span class="fc" id="L205">                          reservation.getReservationId(), adminId, admin.getUsername()));</span>
+<span class="fc" id="L206">          notifications.notify(</span>
+<span class="fc" id="L207">              product.getSellerId(),</span>
+              NotificationType.REPORT,
+              &quot;商品因违规被下架&quot;,
+<span class="fc" id="L210">              &quot;商品《&quot; + product.getTitle() + &quot;》被确认违规并已下架。&quot;,</span>
+              &quot;PRODUCT&quot;,
+<span class="fc" id="L212">              product.getProductId(),</span>
+<span class="fc" id="L213">              &quot;PRODUCT_VIOLATED:&quot; + product.getProductId());</span>
+        }
+<span class="fc" id="L215">        notifications.notify(</span>
+<span class="fc" id="L216">            report.getReporterId(),</span>
+            NotificationType.REPORT,
+            &quot;举报已确认&quot;,
+<span class="fc" id="L219">            &quot;你对商品《&quot; + product.getTitle() + &quot;》的举报已确认违规，感谢你的反馈。&quot;,</span>
+            &quot;REPORT&quot;,
+            reportId,
+            &quot;REPORT_CONFIRMED:&quot; + reportId);
+<span class="fc" id="L223">        audit.record(</span>
+            adminId,
+<span class="fc" id="L225">            admin.getUsername(),</span>
+            Role.ADMIN,
+            &quot;REPORT&quot;,
+            reportId,
+            &quot;CONFIRM_REPORT&quot;,
+            &quot;SUCCESS&quot;,
+<span class="fc bfc" id="L231" title="All 2 branches covered.">            &quot;确认违规，商品 &quot; + product.getProductId() + (sold ? &quot; 增加违规标记&quot; : &quot; 违规下架&quot;));</span>
+      }
+<span class="fc" id="L233">      data.save();</span>
+<span class="fc" id="L234">      return report;</span>
+    }
+  }
+
+  /**
+   * 管理员停用卖家账号，并级联下架该卖家待审核、已发布、已预约商品，取消有效预约。
+   *
+   * @return 受影响商品数量
+   */
+  public int disableSeller(long adminId, long sellerId, String reason) {
+<span class="fc" id="L244">    synchronized (data) {</span>
+<span class="fc" id="L245">      final User admin = guard.requireRole(adminId, Role.ADMIN);</span>
+<span class="pc" id="L246">      User seller = data.findUser(sellerId).orElseThrow(() -&gt; new NotFoundException(&quot;卖家账号不存在&quot;));</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">      if (seller.getRole() != Role.SELLER) {</span>
+<span class="nc" id="L248">        throw new ValidationException(&quot;只能停用卖家账号&quot;);</span>
+      }
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">      if (seller.getStatus() == com.campus.market.domain.AccountStatus.DISABLED) {</span>
+<span class="nc" id="L251">        throw new ConflictException(&quot;该卖家账号已是停用状态&quot;);</span>
+      }
+<span class="fc" id="L253">      String cleanReason = Validators.requireText(reason, &quot;停用原因&quot;, 2, 200);</span>
+<span class="fc" id="L254">      seller.setStatus(com.campus.market.domain.AccountStatus.DISABLED);</span>
+<span class="fc" id="L255">      int affected = 0;</span>
+<span class="fc bfc" id="L256" title="All 2 branches covered.">      for (Product product : data.getProducts()) {</span>
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">        if (product.getSellerId() != sellerId) {</span>
+<span class="nc" id="L258">          continue;</span>
+        }
+<span class="fc" id="L260">        boolean shouldOff =</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">            product.getStatus() == ProductStatus.PENDING_REVIEW</span>
+<span class="fc bfc" id="L262" title="All 2 branches covered.">                || product.getStatus() == ProductStatus.PUBLISHED</span>
+<span class="pc bpc" id="L263" title="1 of 2 branches missed.">                || product.getStatus() == ProductStatus.RESERVED;</span>
+<span class="pc bpc" id="L264" title="1 of 2 branches missed.">        if (shouldOff) {</span>
+<span class="fc" id="L265">          product.setStatus(ProductStatus.VIOLATED_OFF);</span>
+<span class="fc" id="L266">          product.setViolationFlag(true);</span>
+<span class="fc" id="L267">          product.setVersion(product.getVersion() + 1);</span>
+<span class="fc" id="L268">          product.setUpdatedAt(time.now());</span>
+<span class="fc" id="L269">          affected++;</span>
+<span class="fc" id="L270">          data.activeReservationForProduct(product.getProductId())</span>
+<span class="fc" id="L271">              .ifPresent(</span>
+                  reservation -&gt;
+<span class="fc" id="L273">                      reservations.cancelForViolation(</span>
+<span class="fc" id="L274">                          reservation.getReservationId(), adminId, admin.getUsername()));</span>
+        }
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        for (ReviewTask task : data.getReviewTasks()) {</span>
+<span class="fc bfc" id="L277" title="All 2 branches covered.">          if (task.getProductId() == product.getProductId()</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">              &amp;&amp; task.getStatus() == ReviewStatus.PENDING) {</span>
+<span class="fc" id="L279">            task.setStatus(ReviewStatus.REJECTED);</span>
+<span class="fc" id="L280">            task.setRejectReason(&quot;卖家账号被停用&quot;);</span>
+<span class="fc" id="L281">            task.setReviewerId(adminId);</span>
+<span class="fc" id="L282">            task.setReviewedAt(time.now());</span>
+          }
+<span class="fc" id="L284">        }</span>
+<span class="fc" id="L285">      }</span>
+<span class="fc" id="L286">      notifications.notify(</span>
+          sellerId,
+          NotificationType.ACCOUNT,
+          &quot;账号已被停用&quot;,
+          &quot;你的卖家账号已被停用，原因：&quot; + cleanReason + &quot;。相关商品已下架。&quot;,
+          &quot;USER&quot;,
+          sellerId,
+          &quot;SELLER_DISABLED:&quot; + sellerId);
+<span class="fc" id="L294">      audit.record(</span>
+          adminId,
+<span class="fc" id="L296">          admin.getUsername(),</span>
+          Role.ADMIN,
+          &quot;USER&quot;,
+          sellerId,
+          &quot;DISABLE_SELLER&quot;,
+          &quot;SUCCESS&quot;,
+          &quot;停用卖家并下架 &quot; + affected + &quot; 件商品，原因：&quot; + cleanReason);
+<span class="fc" id="L303">      data.save();</span>
+<span class="fc" id="L304">      return affected;</span>
+    }
+  }
+
+  public Report report(long reportId) {
+<span class="nc" id="L309">    synchronized (data) {</span>
+<span class="nc" id="L310">      return data.findReport(reportId).orElseThrow(() -&gt; new NotFoundException(&quot;举报不存在&quot;));</span>
+    }
+  }
+
+  public Product productOf(Report report) {
+<span class="nc" id="L315">    return data.findProduct(report.getProductId())</span>
+<span class="nc" id="L316">        .orElseThrow(() -&gt; new NotFoundException(&quot;举报关联的商品不存在&quot;));</span>
+  }
+
+  public List&lt;Reservation&gt; relatedReservations(long productId) {
+<span class="nc" id="L320">    return data.reservationsForProduct(productId);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

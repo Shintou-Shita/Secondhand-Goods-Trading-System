@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Theme.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.ui</a> &gt; <span class="el_source">Theme.java</span></div><h1>Theme.java</h1><pre class="source lang-java linenums">package com.campus.market.ui;
+
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Font;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.UIManager;
+import javax.swing.table.JTableHeader;
+
+/** 界面主题。使用校园青绿色与暖橙色，统一字体、间距和控件样式。 */
+public final class Theme {
+
+<span class="nc" id="L19">  public static final Color BG = new Color(0xF3F7F6);</span>
+<span class="nc" id="L20">  public static final Color CARD = Color.WHITE;</span>
+<span class="nc" id="L21">  public static final Color INK = new Color(0x16302C);</span>
+<span class="nc" id="L22">  public static final Color MUTED = new Color(0x667A76);</span>
+<span class="nc" id="L23">  public static final Color TEAL = new Color(0x0F766E);</span>
+<span class="nc" id="L24">  public static final Color TEAL_DARK = new Color(0x0B5D57);</span>
+<span class="nc" id="L25">  public static final Color MINT = new Color(0xE1F2EE);</span>
+<span class="nc" id="L26">  public static final Color AMBER = new Color(0xD97706);</span>
+<span class="nc" id="L27">  public static final Color AMBER_LIGHT = new Color(0xFFF3DE);</span>
+<span class="nc" id="L28">  public static final Color RED = new Color(0xB42318);</span>
+<span class="nc" id="L29">  public static final Color RED_LIGHT = new Color(0xFCE8E6);</span>
+<span class="nc" id="L30">  public static final Color BLUE = new Color(0x2563EB);</span>
+<span class="nc" id="L31">  public static final Color BORDER = new Color(0xD8E4E1);</span>
+
+  public static final String FONT_FAMILY = &quot;Noto Sans CJK SC&quot;;
+
+  private Theme() {}
+
+  /** 安装全局 Swing 样式。 */
+  public static void install() {
+<span class="nc" id="L39">    Font base = font(Font.PLAIN, 14);</span>
+<span class="nc" id="L40">    UIManager.put(&quot;Label.font&quot;, base);</span>
+<span class="nc" id="L41">    UIManager.put(&quot;Button.font&quot;, base);</span>
+<span class="nc" id="L42">    UIManager.put(&quot;TextField.font&quot;, base);</span>
+<span class="nc" id="L43">    UIManager.put(&quot;TextArea.font&quot;, base);</span>
+<span class="nc" id="L44">    UIManager.put(&quot;ComboBox.font&quot;, base);</span>
+<span class="nc" id="L45">    UIManager.put(&quot;Table.font&quot;, base);</span>
+<span class="nc" id="L46">    UIManager.put(&quot;TableHeader.font&quot;, font(Font.BOLD, 13));</span>
+<span class="nc" id="L47">    UIManager.put(&quot;Table.rowHeight&quot;, 34);</span>
+<span class="nc" id="L48">    UIManager.put(&quot;Table.showGrid&quot;, false);</span>
+<span class="nc" id="L49">    UIManager.put(&quot;Table.intercellSpacing&quot;, new java.awt.Dimension(0, 0));</span>
+<span class="nc" id="L50">    UIManager.put(&quot;Table.selectionBackground&quot;, MINT);</span>
+<span class="nc" id="L51">    UIManager.put(&quot;Table.selectionForeground&quot;, INK);</span>
+<span class="nc" id="L52">    UIManager.put(&quot;TableHeader.background&quot;, new Color(0xF7FAF9));</span>
+<span class="nc" id="L53">    UIManager.put(&quot;TableHeader.foreground&quot;, MUTED);</span>
+<span class="nc" id="L54">    UIManager.put(&quot;Panel.background&quot;, BG);</span>
+<span class="nc" id="L55">    UIManager.put(&quot;OptionPane.messageFont&quot;, base);</span>
+<span class="nc" id="L56">    UIManager.put(&quot;OptionPane.buttonFont&quot;, base);</span>
+<span class="nc" id="L57">    UIManager.put(&quot;ToolTip.font&quot;, font(Font.PLAIN, 12));</span>
+<span class="nc" id="L58">  }</span>
+
+  public static Font font(int style, int size) {
+<span class="nc" id="L61">    return new Font(FONT_FAMILY, style, size);</span>
+  }
+
+  public static JLabel title(String text, int size) {
+<span class="nc" id="L65">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L66">    label.setFont(font(Font.BOLD, size));</span>
+<span class="nc" id="L67">    label.setForeground(INK);</span>
+<span class="nc" id="L68">    return label;</span>
+  }
+
+  public static JLabel muted(String text) {
+<span class="nc" id="L72">    JLabel label = new JLabel(text);</span>
+<span class="nc" id="L73">    label.setFont(font(Font.PLAIN, 13));</span>
+<span class="nc" id="L74">    label.setForeground(MUTED);</span>
+<span class="nc" id="L75">    return label;</span>
+  }
+
+  public static JPanel card() {
+<span class="nc" id="L79">    JPanel panel = new JPanel();</span>
+<span class="nc" id="L80">    panel.setBackground(CARD);</span>
+<span class="nc" id="L81">    panel.setBorder(</span>
+<span class="nc" id="L82">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L83">            BorderFactory.createLineBorder(BORDER),</span>
+<span class="nc" id="L84">            BorderFactory.createEmptyBorder(16, 18, 16, 18)));</span>
+<span class="nc" id="L85">    return panel;</span>
+  }
+
+  public static JButton primary(String text) {
+<span class="nc" id="L89">    return button(text, TEAL, Color.WHITE, TEAL_DARK);</span>
+  }
+
+  public static JButton secondary(String text) {
+<span class="nc" id="L93">    return button(text, MINT, TEAL_DARK, new Color(0xC7E4DE));</span>
+  }
+
+  public static JButton warning(String text) {
+<span class="nc" id="L97">    return button(text, AMBER_LIGHT, AMBER, new Color(0xF2D7AA));</span>
+  }
+
+  public static JButton danger(String text) {
+<span class="nc" id="L101">    return button(text, RED_LIGHT, RED, new Color(0xF3C9C5));</span>
+  }
+
+  private static JButton button(String text, Color background, Color foreground, Color border) {
+<span class="nc" id="L105">    JButton button = new JButton(text);</span>
+<span class="nc" id="L106">    button.setBackground(background);</span>
+<span class="nc" id="L107">    button.setForeground(foreground);</span>
+<span class="nc" id="L108">    button.setFocusPainted(false);</span>
+<span class="nc" id="L109">    button.setBorder(</span>
+<span class="nc" id="L110">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L111">            BorderFactory.createLineBorder(border), BorderFactory.createEmptyBorder(7, 15, 7, 15)));</span>
+<span class="nc" id="L112">    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L113">    button.setOpaque(true);</span>
+<span class="nc" id="L114">    return button;</span>
+  }
+
+  public static JTextField textField(int columns) {
+<span class="nc" id="L118">    JTextField field = new JTextField(columns);</span>
+<span class="nc" id="L119">    field.setBorder(</span>
+<span class="nc" id="L120">        BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L121">            BorderFactory.createLineBorder(BORDER), BorderFactory.createEmptyBorder(7, 10, 7, 10)));</span>
+<span class="nc" id="L122">    return field;</span>
+  }
+
+  public static void styleTable(JTable table) {
+<span class="nc" id="L126">    table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);</span>
+<span class="nc" id="L127">    table.setRowHeight(34);</span>
+<span class="nc" id="L128">    table.setShowHorizontalLines(true);</span>
+<span class="nc" id="L129">    table.setShowVerticalLines(false);</span>
+<span class="nc" id="L130">    table.setGridColor(new Color(0xEDF3F1));</span>
+<span class="nc" id="L131">    table.setSelectionBackground(MINT);</span>
+<span class="nc" id="L132">    table.setSelectionForeground(INK);</span>
+<span class="nc" id="L133">    table.setFillsViewportHeight(true);</span>
+<span class="nc" id="L134">    JTableHeader header = table.getTableHeader();</span>
+<span class="nc" id="L135">    header.setReorderingAllowed(false);</span>
+<span class="nc" id="L136">    header.setPreferredSize(new java.awt.Dimension(header.getPreferredSize().width, 36));</span>
+<span class="nc" id="L137">    header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER));</span>
+<span class="nc" id="L138">  }</span>
+
+  public static String money(java.math.BigDecimal value) {
+<span class="nc" id="L141">    return &quot;￥&quot; + value.setScale(2, java.math.RoundingMode.HALF_UP);</span>
+  }
+
+  public static Insets padding(int top, int left, int bottom, int right) {
+<span class="nc" id="L145">    return new Insets(top, left, bottom, right);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

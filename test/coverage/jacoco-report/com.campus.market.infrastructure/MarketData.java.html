@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MarketData.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">拾光集市 - 校园二手交易平台</a> &gt; <a href="index.source.html" class="el_package">com.campus.market.infrastructure</a> &gt; <span class="el_source">MarketData.java</span></div><h1>MarketData.java</h1><pre class="source lang-java linenums">package com.campus.market.infrastructure;
+
+import com.campus.market.domain.Category;
+import com.campus.market.domain.Notification;
+import com.campus.market.domain.OperationLog;
+import com.campus.market.domain.Product;
+import com.campus.market.domain.ProductRevision;
+import com.campus.market.domain.Report;
+import com.campus.market.domain.Reservation;
+import com.campus.market.domain.ReservationStatus;
+import com.campus.market.domain.ReviewTask;
+import com.campus.market.domain.User;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** 应用内存数据模型，也是 JSON 持久化的根对象。 */
+public class MarketData {
+
+<span class="fc" id="L22">  private List&lt;User&gt; users = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L23">  private List&lt;Category&gt; categories = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L24">  private List&lt;Product&gt; products = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L25">  private List&lt;ProductRevision&gt; revisions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L26">  private List&lt;Reservation&gt; reservations = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L27">  private List&lt;Report&gt; reports = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">  private List&lt;ReviewTask&gt; reviewTasks = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L29">  private List&lt;Notification&gt; notifications = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L30">  private List&lt;OperationLog&gt; logs = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L31">  private Map&lt;String, Long&gt; counters = new HashMap&lt;&gt;();</span>
+
+  private transient DataStore store;
+
+<span class="fc" id="L35">  public MarketData() {</span>
+    // Gson 反序列化需要无参构造器。
+<span class="fc" id="L37">  }</span>
+
+  public void attach(DataStore store) {
+<span class="fc" id="L40">    this.store = store;</span>
+<span class="fc" id="L41">  }</span>
+
+  public void save() {
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">    if (store != null) {</span>
+<span class="fc" id="L45">      store.save(this);</span>
+    }
+<span class="fc" id="L47">  }</span>
+
+  public long nextId(String key) {
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">    if (counters == null) {</span>
+<span class="nc" id="L51">      counters = new HashMap&lt;&gt;();</span>
+    }
+<span class="fc" id="L53">    long next = counters.getOrDefault(key, 0L) + 1;</span>
+<span class="fc" id="L54">    counters.put(key, next);</span>
+<span class="fc" id="L55">    return next;</span>
+  }
+
+  public Optional&lt;User&gt; findUser(long userId) {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">    return users.stream().filter(user -&gt; user.getUserId() == userId).findFirst();</span>
+  }
+
+  public Optional&lt;User&gt; findByUsername(String username) {
+<span class="fc" id="L63">    return users.stream().filter(user -&gt; user.getUsername().equalsIgnoreCase(username)).findFirst();</span>
+  }
+
+  public Optional&lt;User&gt; findByPhone(String phone) {
+<span class="fc" id="L67">    return users.stream().filter(user -&gt; user.getPhone().equals(phone)).findFirst();</span>
+  }
+
+  public Optional&lt;User&gt; findByEmail(String email) {
+<span class="fc" id="L71">    return users.stream().filter(user -&gt; user.getEmail().equalsIgnoreCase(email)).findFirst();</span>
+  }
+
+  public Optional&lt;User&gt; findByAccount(String account) {
+<span class="fc" id="L75">    return users.stream()</span>
+<span class="fc" id="L76">        .filter(</span>
+<span class="fc bfc" id="L77" title="All 4 branches covered.">            user -&gt; user.getUsername().equalsIgnoreCase(account) || user.getPhone().equals(account))</span>
+<span class="fc" id="L78">        .findFirst();</span>
+  }
+
+  public Optional&lt;Product&gt; findProduct(long productId) {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">    return products.stream().filter(product -&gt; product.getProductId() == productId).findFirst();</span>
+  }
+
+  public Optional&lt;Reservation&gt; findReservation(long reservationId) {
+<span class="fc" id="L86">    return reservations.stream()</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        .filter(reservation -&gt; reservation.getReservationId() == reservationId)</span>
+<span class="fc" id="L88">        .findFirst();</span>
+  }
+
+  public Optional&lt;Report&gt; findReport(long reportId) {
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">    return reports.stream().filter(report -&gt; report.getReportId() == reportId).findFirst();</span>
+  }
+
+  public Optional&lt;ReviewTask&gt; findReviewTask(long taskId) {
+<span class="fc bfc" id="L96" title="All 2 branches covered.">    return reviewTasks.stream().filter(task -&gt; task.getTaskId() == taskId).findFirst();</span>
+  }
+
+  public Optional&lt;Category&gt; findCategory(long categoryId) {
+<span class="fc" id="L100">    return categories.stream()</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        .filter(category -&gt; category.getCategoryId() == categoryId)</span>
+<span class="fc" id="L102">        .findFirst();</span>
+  }
+
+  public Optional&lt;Category&gt; findCategoryByName(String name) {
+<span class="fc" id="L106">    return categories.stream()</span>
+<span class="fc" id="L107">        .filter(category -&gt; category.getName().equalsIgnoreCase(name))</span>
+<span class="fc" id="L108">        .findFirst();</span>
+  }
+
+  public Optional&lt;Reservation&gt; activeReservationForProduct(long productId) {
+<span class="fc" id="L112">    return reservations.stream()</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        .filter(reservation -&gt; reservation.getProductId() == productId)</span>
+<span class="fc" id="L114">        .filter(reservation -&gt; reservation.getStatus().isActive())</span>
+<span class="fc" id="L115">        .findFirst();</span>
+  }
+
+  public boolean hasActiveReservation(long productId) {
+<span class="fc" id="L119">    return activeReservationForProduct(productId).isPresent();</span>
+  }
+
+  public List&lt;Reservation&gt; reservationsForProduct(long productId) {
+<span class="nc" id="L123">    return reservations.stream()</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        .filter(reservation -&gt; reservation.getProductId() == productId)</span>
+<span class="nc" id="L125">        .toList();</span>
+  }
+
+  public List&lt;Reservation&gt; activeReservationsOfSeller(long sellerId) {
+<span class="nc" id="L129">    return reservations.stream()</span>
+<span class="nc" id="L130">        .filter(</span>
+            reservation -&gt;
+<span class="nc bnc" id="L132" title="All 2 branches missed.">                reservation.getStatus() == ReservationStatus.CANCELLED</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">                    || reservation.getStatus() == ReservationStatus.CONFIRMED</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                    || reservation.getStatus() == ReservationStatus.PENDING)</span>
+<span class="nc" id="L135">        .filter(</span>
+            reservation -&gt; {
+<span class="nc" id="L137">              Optional&lt;Product&gt; product = findProduct(reservation.getProductId());</span>
+<span class="nc bnc" id="L138" title="All 4 branches missed.">              return product.isPresent() &amp;&amp; product.get().getSellerId() == sellerId;</span>
+            })
+<span class="nc" id="L140">        .toList();</span>
+  }
+
+  public List&lt;User&gt; getUsers() {
+<span class="fc" id="L144">    return users;</span>
+  }
+
+  public void setUsers(List&lt;User&gt; users) {
+<span class="nc bnc" id="L148" title="All 2 branches missed.">    this.users = users == null ? new ArrayList&lt;&gt;() : users;</span>
+<span class="nc" id="L149">  }</span>
+
+  public List&lt;Category&gt; getCategories() {
+<span class="fc" id="L152">    return categories;</span>
+  }
+
+  public void setCategories(List&lt;Category&gt; categories) {
+<span class="nc bnc" id="L156" title="All 2 branches missed.">    this.categories = categories == null ? new ArrayList&lt;&gt;() : categories;</span>
+<span class="nc" id="L157">  }</span>
+
+  public List&lt;Product&gt; getProducts() {
+<span class="fc" id="L160">    return products;</span>
+  }
+
+  public void setProducts(List&lt;Product&gt; products) {
+<span class="nc bnc" id="L164" title="All 2 branches missed.">    this.products = products == null ? new ArrayList&lt;&gt;() : products;</span>
+<span class="nc" id="L165">  }</span>
+
+  public List&lt;ProductRevision&gt; getRevisions() {
+<span class="fc" id="L168">    return revisions;</span>
+  }
+
+  public void setRevisions(List&lt;ProductRevision&gt; revisions) {
+<span class="nc bnc" id="L172" title="All 2 branches missed.">    this.revisions = revisions == null ? new ArrayList&lt;&gt;() : revisions;</span>
+<span class="nc" id="L173">  }</span>
+
+  public List&lt;Reservation&gt; getReservations() {
+<span class="fc" id="L176">    return reservations;</span>
+  }
+
+  public void setReservations(List&lt;Reservation&gt; reservations) {
+<span class="nc bnc" id="L180" title="All 2 branches missed.">    this.reservations = reservations == null ? new ArrayList&lt;&gt;() : reservations;</span>
+<span class="nc" id="L181">  }</span>
+
+  public List&lt;Report&gt; getReports() {
+<span class="fc" id="L184">    return reports;</span>
+  }
+
+  public void setReports(List&lt;Report&gt; reports) {
+<span class="nc bnc" id="L188" title="All 2 branches missed.">    this.reports = reports == null ? new ArrayList&lt;&gt;() : reports;</span>
+<span class="nc" id="L189">  }</span>
+
+  public List&lt;ReviewTask&gt; getReviewTasks() {
+<span class="fc" id="L192">    return reviewTasks;</span>
+  }
+
+  public void setReviewTasks(List&lt;ReviewTask&gt; reviewTasks) {
+<span class="nc bnc" id="L196" title="All 2 branches missed.">    this.reviewTasks = reviewTasks == null ? new ArrayList&lt;&gt;() : reviewTasks;</span>
+<span class="nc" id="L197">  }</span>
+
+  public List&lt;Notification&gt; getNotifications() {
+<span class="fc" id="L200">    return notifications;</span>
+  }
+
+  public void setNotifications(List&lt;Notification&gt; notifications) {
+<span class="nc bnc" id="L204" title="All 2 branches missed.">    this.notifications = notifications == null ? new ArrayList&lt;&gt;() : notifications;</span>
+<span class="nc" id="L205">  }</span>
+
+  public List&lt;OperationLog&gt; getLogs() {
+<span class="fc" id="L208">    return logs;</span>
+  }
+
+  public void setLogs(List&lt;OperationLog&gt; logs) {
+<span class="nc bnc" id="L212" title="All 2 branches missed.">    this.logs = logs == null ? new ArrayList&lt;&gt;() : logs;</span>
+<span class="nc" id="L213">  }</span>
+
+  public Map&lt;String, Long&gt; getCounters() {
+<span class="nc" id="L216">    return counters;</span>
+  }
+
+  public void setCounters(Map&lt;String, Long&gt; counters) {
+<span class="nc bnc" id="L220" title="All 2 branches missed.">    this.counters = counters == null ? new HashMap&lt;&gt;() : counters;</span>
+<span class="nc" id="L221">  }</span>
+
+  public DataStore getStore() {
+<span class="nc" id="L224">    return store;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
