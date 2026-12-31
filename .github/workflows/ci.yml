@@ -1,15 +1,32 @@
 # 工作流名称：在 GitHub Actions 页面显示的名称
 name: Java Project CI
 
-# 触发事件：推送到 main / lab4 分支，或向这些分支提交 Pull Request 时自动运行
+# 触发事件：推送到 main / lab4 / final 分支，或向这些分支提交 Pull Request 时自动运行
 on:
   push:
-    branches: [main, lab4]
+    branches: [main, lab4, final]
   pull_request:
-    branches: [main, lab4]
+    branches: [main, lab4, final]
 
 # 工作流包含的任务
 jobs:
+  marketplace-test:
+    # 最终整合版：Python + 原生前端，仅使用标准库
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: marketplace
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run marketplace integration tests
+        run: python3 -m unittest discover -s tests -v
+
+
   build-and-test:
     # 运行环境：GitHub 托管的 Ubuntu 最新版本
     runs-on: ubuntu-latest

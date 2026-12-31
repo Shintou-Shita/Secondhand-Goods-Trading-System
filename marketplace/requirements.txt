@@ -1,0 +1,3 @@
+# 拾光集市最终整合版仅使用 Python 3.12 标准库：
+# http.server, sqlite3, hashlib, hmac, secrets, json, decimal, urllib.parse 等。
+# 前端为原生 HTML/CSS/JS（无外部 CDN），因此无第三方 Python 依赖，离线构建无需 wheel。

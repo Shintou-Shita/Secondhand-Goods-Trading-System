@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拾光集市 · 校园二手交易平台">
+  <title>拾光集市 · 校园二手交易平台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" data-action="nav" data-view="market" type="button">
+          <span class="brand-mark">拾</span>
+          <span class="brand-text">拾光集市<small>校园二手交易平台</small></span>
+        </button>
+        <nav class="nav-links" id="mainNav" aria-label="主导航"></nav>
+        <div class="top-actions">
+          <button class="icon-btn" id="bellBtn" data-action="nav" data-view="notifications" type="button" title="消息通知" aria-label="消息通知">
+            🔔<span class="badge hidden" id="unreadBadge">0</span>
+          </button>
+          <div id="userChip"></div>
+        </div>
+      </div>
+    </header>
+    <main class="container" id="main">
+      <div class="loading">正在加载拾光集市…</div>
+    </main>
+    <footer class="footer">
+      <span>拾光集市 · 南京大学软件工程实验整合版</span>
+      <span>让闲置流动起来，让校园更绿色</span>
+    </footer>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
